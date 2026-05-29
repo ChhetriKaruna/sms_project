@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+<link rel=""stylesheet" href="style.css">
+<script src="script.js"></script>
+
+
+<title>
+Student Management System
+</title>
+
+<link rel="stylesheet"
+href="style.css">
+
+</head>
+
+<body>
+
+<nav>
+
+<div class="logo">
+SMS
+</div>
+
+<ul>
+
+<li><a href="#">Home</a></li>
+
+<li><a href="#">Students</a></li>
+
+<li><a href="#">Faculty</a></li>
+
+<li><a href="#">Teacher</a></li>
+
+<li><a href="#">Contact</a></li>
+
+</ul>
+
+</nav>
+
+
+<section class="hero">
+
+<h1>
+Student Management System
+</h1>
+
+<p>
+
+Manage students,
+attendance, faculty,
+results and academic records
+easily in one system.
+
+</p>
+
+<!-- <div>
+
+<button class="btn login">
+Login
+</button> -->
+
+<!-- LOGIN MODAL -->
+
+<div class="login-modal"
+id="loginModal">
+
+<div class="role-login-box">
+
+<span class="close-btn"
+
+onclick="closeLogin()">
+
+&times;
+
+</span>
+
+<h2>
+
+Select Login Role
+
+</h2>
+
+<div class="role-cards">
+
+
+<!-- ADMIN -->
+
+<div class="role-card">
+
+<h3>
+
+Admin
+
+</h3>
+
+<p>
+
+Manage students,
+teachers,
+reports
+
+</p>
+
+<button
+
+class="role-btn"
+
+onclick=
+"showLogin(
+'Admin'
+)">
+
+Login
+
+</button>
+
+</div>
+
+
+<!-- TEACHER -->
+
+<div class="role-card">
+
+<h3>
+
+Teacher
+
+</h3>
+
+<p>
+
+Attendance,
+results,
+courses
+
+</p>
+
+<button
+
+class="role-btn"
+
+onclick=
+"showLogin(
+'Teacher'
+)">
+
+Login
+
+</button>
+
+</div>
+
+
+<!-- STUDENT -->
+
+<div class="role-card">
+
+<h3>
+
+Student
+
+</h3>
+
+<p>
+
+View results,
+attendance,
+profile
+
+</p>
+
+<button
+
+class="role-btn"
+
+onclick=
+"showLogin(
+'Student'
+)">
+
+Login
+
+</button>
+
+</div>
+
+</div>
+
+
+<!-- FORM -->
+
+<div class="login-box"
+
+id="loginForm">
+
+<h2 id="loginTitle">
+
+Login
+
+</h2>
+
+<form>
+
+<input
+type="text"
+
+placeholder=
+"Username"
+
+required>
+
+<input
+type="password"
+
+placeholder=
+"Password"
+
+required>
+
+<button
+class=
+"login-submit">
+
+Login
+
+</button>
+
+</form>
+
+</div>
+
+</div>
+
+</div>
+<div>
+    <button class="btn login" onclick="openLogin()">
+        Login
+    </button>
+</div>
+<!-- Login Popup
+
+<div class="login-modal" id="loginModal">
+
+    <div class="login-box">
+
+        <span class="close-btn"
+        onclick="closeLogin()">
+
+        &times;
+
+        </span>
+
+        <h2>Student Login</h2>
+
+        <form>
+
+            <input
+            type="text"
+
+            placeholder="Username"
+
+            required>
+
+            <input
+            type="password"
+
+            placeholder="Password"
+
+            required>
+
+            <button class="login-submit">
+
+            Login
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div> -->
+
+
+<script>
+
+function openLogin(){
+
+document.getElementById(
+"loginModal"
+).style.display="flex";
+
+}
+
+function closeLogin(){
+
+document.getElementById(
+"loginModal"
+).style.display="none";
+
+}
+
+window.onclick=function(e){
+
+let modal=
+document.getElementById(
+"loginModal"
+);
+
+if(e.target==modal){
+
+modal.style.display=
+"none";
+
+}
+
+}
+
+
+</script>
+
+</div>
+
+</section>
+
+<section class="features">
+
+<h2>
+Our Features
+</h2>
+
+<div class="cards">
+
+<div class="card">
+
+<h3>
+Student Records
+</h3>
+
+<p>
+Store and manage all
+student information.
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>
+Attendance
+</h3>
+
+<p>
+Monitor attendance.
+</p>
+
+</div>
+
+<div class="card">
+
+<h3>
+Result Management
+</h3>
+
+<p>
+Publish student results.
+</p>
+
+</div>
+
+
+<div class="card">
+
+<h3>
+Faculty Management
+</h3>
+
+<p>
+Manage faculty information and schedules.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<section class="stats">
+
+<div class="stats-container">
+
+<div>
+
+<h1>500+</h1>
+
+<p>Students</p>
+
+</div>
+
+<div>
+
+<h1>50+</h1>
+
+<p>Teachers</p>
+
+</div>
+
+<div>
+
+<h1>25+</h1>
+
+<p>Faculty</p>
+
+</div>
+
+</div>
+
+</section>
+
+
+<section class="about">
+
+<h2>
+About System
+</h2>
+
+<p>
+
+Student Management System
+helps manage student data,
+attendance and reports.
+
+</p>
+
+</section>
+
+
+<footer>
+
+<p>
+
+© 2026 Student Management System
+
+</p>
+
+</footer>
+
+</body>
+
+</html>
