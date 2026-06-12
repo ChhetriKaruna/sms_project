@@ -51,3 +51,11 @@ class Student(models.Model):
 
 
 
+class Enrollment(models.Model):
+    enroll_id = models.AutoField(primary_key=True)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    enroll_date = models.DateField()
+
+    def __str__(self):
+        return f"{self.enroll_id} - {self.student} - {self.course}"
