@@ -57,5 +57,13 @@ class Enrollment(models.Model):
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
     enroll_date = models.DateField()
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['student', 'course'],
+                name='unique_student_course_enrollment'
+            )
+        ]
+
     def __str__(self):
         return f"{self.enroll_id} - {self.student} - {self.course}"
