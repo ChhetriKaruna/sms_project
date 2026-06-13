@@ -51,6 +51,38 @@ class Student(models.Model):
 
 
 
+class Teacher(models.Model):
+    GENDER_CHOICES = [
+        ("M", "Male"),
+        ("F", "Female"),
+        ("O", "Other"),
+    ]
+
+    teacher_id = models.AutoField(primary_key=True)
+    teacher_name = models.CharField(max_length=100)
+    gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
+    dob = models.DateField()
+    email = models.EmailField(unique=True)
+    phone = models.CharField(max_length=15)
+    address = models.TextField()
+
+    def __str__(self):
+        return f"{self.teacher_id} - {self.teacher_name}"
+
+
+class Qualification(models.Model):
+    qualification_id = models.AutoField(primary_key=True)
+    teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
+    degree_name = models.CharField(max_length=100)
+    faculty = models.CharField(max_length=100)
+    institution = models.CharField(max_length=200)
+    obtained_year = models.PositiveIntegerField()
+    gpa = models.DecimalField(max_digits=4, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.qualification_id} - {self.teacher.teacher_name} - {self.degree_name}"
+
+
 class Enrollment(models.Model):
     enroll_id = models.AutoField(primary_key=True)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
