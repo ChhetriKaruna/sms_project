@@ -109,3 +109,15 @@ class Enrollment(models.Model):
     def __str__(self):
         return f"{self.enroll_id} - {self.student} - {self.course}"
 
+
+class Promotion(models.Model):
+    promotion_id = models.AutoField(primary_key=True)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    from_sem = models.ForeignKey(Semester, on_delete=models.CASCADE, related_name='promotions_from')
+    to_sem = models.ForeignKey(Semester, on_delete=models.CASCADE, related_name='promotions_to')
+    promotion_date = models.DateField(auto_now_add=True)
+    remarks = models.TextField(blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.promotion_id} - {self.student.student_name} ({self.from_sem} -> {self.to_sem})"
+
