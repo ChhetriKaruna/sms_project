@@ -83,6 +83,15 @@ class Qualification(models.Model):
         return f"{self.qualification_id} - {self.teacher.teacher_name} - {self.degree_name}"
 
 
+class TeacherAssignment(models.Model):
+    assign_id = models.AutoField(primary_key=True)
+    teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return f"{self.assign_id} - {self.teacher.teacher_name} - {self.course.course_name}"
+
+
 class Enrollment(models.Model):
     enroll_id = models.AutoField(primary_key=True)
     student = models.ForeignKey(Student, on_delete=models.CASCADE)
@@ -99,3 +108,4 @@ class Enrollment(models.Model):
 
     def __str__(self):
         return f"{self.enroll_id} - {self.student} - {self.course}"
+
