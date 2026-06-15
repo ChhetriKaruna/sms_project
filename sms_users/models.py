@@ -148,3 +148,31 @@ class Attendance(models.Model):
     def __str__(self):
         return f"{self.attendance_id} - {self.enroll} - {self.att_date} - {self.status}"
 
+
+class Marks(models.Model):
+    EXAM_TYPE_CHOICES = [
+        ("MID", "Midterm"),
+        ("FIN", "Final"),
+        ("QUIZ", "Quiz"),
+        ("ASSIGN", "Assignment"),
+        ("PRAC", "Practical"),
+    ]
+
+    mark_id = models.AutoField(primary_key=True)
+    enroll = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
+    exam_type = models.CharField(max_length=6, choices=EXAM_TYPE_CHOICES)
+    exam_date = models.DateField()
+    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2)
+    total_marks = models.DecimalField(max_digits=5, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['enroll', 'exam_type'],
+                name='unique_enrollment_exam_type'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.mark_id} - {self.enroll} - {self.exam_type} - {self.marks_obtained}/{self.total_marks}"
+
