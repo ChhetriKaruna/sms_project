@@ -121,3 +121,30 @@ class Promotion(models.Model):
     def __str__(self):
         return f"{self.promotion_id} - {self.student.student_name} ({self.from_sem} -> {self.to_sem})"
 
+
+class Attendance(models.Model):
+    STATUS_CHOICES = [
+        ("P", "Present"),
+        ("A", "Absent"),
+        ("L", "Leave"),
+        ("LT", "Late"),
+    ]
+
+    attendance_id = models.AutoField(primary_key=True)
+    enroll = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
+    att_date = models.DateField()
+    status = models.CharField(max_length=2, choices=STATUS_CHOICES)
+    remarks = models.TextField(blank=True, null=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['enroll', 'att_date'],
+                name='unique_enrollment_attendance_per_day'
+            )
+        ]
+        ordering = ['-att_date']
+
+    def __str__(self):
+        return f"{self.attendance_id} - {self.enroll} - {self.att_date} - {self.status}"
+
