@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Program, Semester, Course
+from .models import Program, Semester, Course, Student
 
 
 @admin.register(Program)
@@ -20,3 +20,10 @@ class CourseAdmin(admin.ModelAdmin):
     list_display = ("course_id", "course_code", "course_name", "program", "semester")
     list_filter = ("program", "semester")
     search_fields = ("course_code", "course_name")
+
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ("student_id", "student_name", "gender", "dob", "email", "phone", "program", "semester","address")
+    list_filter = ("program", "semester", "gender")
+    search_fields = ("student_name", "email", "phone", "address")
