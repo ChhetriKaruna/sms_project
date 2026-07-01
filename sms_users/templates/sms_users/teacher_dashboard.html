@@ -1,7 +1,33 @@
-<h1>Teacher Dashboard</h1>
+{% extends 'sms_users/base.html' %}
 
-<h3>Welcome {{ request.user.username }}</h3>
+{% block title %}Teacher Dashboard{% endblock %}
 
-<p>You are logged in as TEACHER</p>
+{% block content %}
 
-<a href="/logout/">Logout</a>
+<section style="padding: 120px 60px 60px;">
+
+    <h1>Welcome, {{ teacher_name }}</h1>
+    <p>Manage your classes, attendance, and results.</p>
+
+    <div class="cards" style="margin-top: 40px;">
+
+        <div class="card">
+            <h3>My Courses</h3>
+            <p>{{ course_count }} courses assigned</p>
+        </div>
+
+        <div class="card">
+            <h3>Attendance</h3>
+            <p>Mark or update attendance.</p>
+        </div>
+
+        <div class="card">
+            <h3>Results</h3>
+            <p>Publish or edit student results.</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

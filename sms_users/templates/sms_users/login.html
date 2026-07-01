@@ -1,29 +1,38 @@
-<h2>Role Based Login</h2>
+{% extends 'sms_users/base.html' %}
 
-<form method="POST">
+{% block title %}Login{% endblock %}
 
-    {% csrf_token %}
+{% block content %}
 
-    <input type="text"
-           name="username"
-           placeholder="Enter Username">
+<div class="login-box">
+    <h2>Role Based Login</h2>
 
-    <br><br>
+    <form method="POST">
 
-    <input type="password"
-           name="password"
-           placeholder="Enter Password">
+        {% csrf_token %}
 
-    <br><br>
+        <input type="text"
+            name="username"
+            placeholder="Enter Username">
 
-    <button type="submit">
-        Login
-    </button>
+        <br><br>
 
-</form>
+        <input type="password"
+            name="password"
+            placeholder="Enter Password">
+
+        <br><br>
+
+        <button type="submit" class="login-submit">
+            Login
+        </button>
+
+    </form>
+</div>
 
 {% if error %}
 <p style="color:red;">
     {{ error }}
 </p>
 {% endif %}
+{% endblock %}

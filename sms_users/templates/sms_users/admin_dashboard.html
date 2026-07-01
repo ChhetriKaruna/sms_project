@@ -1,7 +1,41 @@
-<h1>Admin Dashboard</h1>
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<section style="padding: 120px 60px 60px;">
+
+    <h1>Welcome, Admin</h1>
+    <p>Manage students, teachers, and reports from here.</p>
+
+    <div class="cards" style="margin-top: 40px;">
+      
+        <a href="{% url 'student_list' %}" class="card" style="text-decoration: none; color: inherit; display: block;">
+            <h3>Students</h3>
+            <p>Total: {{ total_students }}</p>
+        </a>
+
+        <div class="card">
+            <h3>Teachers</h3>
+            <p>Total: {{ total_teachers }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Reports</h3>
+            <p>View attendance and result reports.</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+<!-- <h1>Admin Dashboard</h1>
 
 <h3>Welcome {{ request.user.username }}</h3>
 
 <p>You are logged in as ADMIN</p>
 
-<a href="/logout/">Logout</a>
+<a href="/logout/">Logout</a> -->

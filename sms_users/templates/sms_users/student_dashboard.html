@@ -1,6 +1,41 @@
+{% extends 'sms_users/base.html' %}
 
-<h3>Welcome {{ request.user.username }}</h3>
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+
+<section style="padding: 120px 60px 60px;">
+
+    <h1>Welcome, {{ student_name }}</h1>
+    <p>View your attendance, results, and profile.</p>
+
+    <div class="cards" style="margin-top: 40px;">
+
+        <div class="card">
+            <h3>Attendance</h3>
+            <p>{{ attendance_percent }}% present</p>
+        </div>
+
+        <div class="card">
+            <h3>Results</h3>
+            <p>View your latest marks.</p>
+        </div>
+
+        <div class="card">
+            <h3>Profile</h3>
+            <p>View and update your details.</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+
+<!-- <h3>Welcome {{ request.user.username }}</h3>
 
 <p>You are logged in as STUDENT</p>
 
-<a href="/logout/">Logout</a>
+<a href="/logout/">Logout</a> -->
