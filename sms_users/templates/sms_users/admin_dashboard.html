@@ -4,26 +4,102 @@
 
 {% block content %}
 
-<section style="padding: 120px 60px 60px;">
+<section style="padding:120px 60px 60px; background:#F8FAFC; min-height:100vh;">
 
-    <h1>Welcome, Admin</h1>
-    <p>Manage students, teachers, and reports from here.</p>
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:40px; flex-wrap:wrap;">
+        <div>
+            <h1 style="margin:0; font-size:36px; color:#1E293B;">
+                Admin Dashboard
+            </h1>
+            <p style="margin-top:10px; color:#64748B; font-size:17px;">
+                Welcome back! Manage students, teachers, and reports from one place.
+            </p>
+        </div>
+    </div>
 
-    <div class="cards" style="margin-top: 40px;">
-      
-        <a href="{% url 'student_list' %}" class="card" style="text-decoration: none; color: inherit; display: block;">
-            <h3>Students</h3>
-            <p>Total: {{ total_students }}</p>
+    <!-- Dashboard Cards -->
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+        gap:30px;
+    ">
+
+        <!-- Students -->
+        <a href="{% url 'student_list' %}"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           transition:.3s;
+           border-left:6px solid #2563EB;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 16px 35px rgba(37,99,235,.18)'"
+        onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,.08)'">
+
+            <div style="font-size:42px;">🎓</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Students
+            </h3>
+
+            <h2 style="margin:0; color:#2563EB;">
+                {{ total_students }}
+            </h2>
+
+            <p style="margin-top:12px; color:#64748B;">
+                View, add, update, and manage student records.
+            </p>
+
         </a>
 
-        <div class="card">
-            <h3>Teachers</h3>
-            <p>Total: {{ total_teachers }}</p>
+        <!-- Teachers -->
+        <div style="
+            background:#ffffff;
+            border-radius:18px;
+            padding:30px;
+            box-shadow:0 10px 25px rgba(0,0,0,.08);
+            border-left:6px solid #10B981;
+        ">
+
+            <div style="font-size:42px;">👨‍🏫</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Teachers
+            </h3>
+
+            <h2 style="margin:0; color:#10B981;">
+                {{ total_teachers }}
+            </h2>
+
+            <p style="margin-top:12px; color:#64748B;">
+                Keep track of all teachers and their information.
+            </p>
+
         </div>
 
-        <div class="card">
-            <h3>Reports</h3>
-            <p>View attendance and result reports.</p>
+        <!-- Reports -->
+        <div style="
+            background:#ffffff;
+            border-radius:18px;
+            padding:30px;
+            box-shadow:0 10px 25px rgba(0,0,0,.08);
+            border-left:6px solid #F59E0B;
+        ">
+
+            <div style="font-size:42px;">📊</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Reports
+            </h3>
+
+            <p style="margin-top:18px; color:#64748B; line-height:1.7;">
+                Access attendance reports, academic performance, and other important analytics.
+            </p>
+
         </div>
 
     </div>
@@ -31,11 +107,3 @@
 </section>
 
 {% endblock %}
-
-<!-- <h1>Admin Dashboard</h1>
-
-<h3>Welcome {{ request.user.username }}</h3>
-
-<p>You are logged in as ADMIN</p>
-
-<a href="/logout/">Logout</a> -->

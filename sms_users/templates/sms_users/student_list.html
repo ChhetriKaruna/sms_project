@@ -4,48 +4,137 @@
 
 {% block content %}
 
-<section style="padding: 120px 60px 60px;">
+<section style="padding:120px 60px 60px; background:#F8FAFC; min-height:100vh;">
 
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h1>All Students</h1>
-        <a href="{% url 'add_student' %}" class="btn">+ Add Student</a>
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; flex-wrap:wrap; gap:15px;">
+        <div>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">
+                All Students
+            </h1>
+            <p style="margin-top:8px; color:#64748B;">
+                Manage student records, update information, and maintain the database.
+            </p>
+        </div>
+
+        <a href="{% url 'add_student' %}"
+           style="
+            background:linear-gradient(135deg,#2563EB,#3B82F6);
+            color:white;
+            text-decoration:none;
+            padding:12px 22px;
+            border-radius:12px;
+            font-weight:600;
+            box-shadow:0 8px 20px rgba(37,99,235,.25);
+            transition:.3s;"
+           onmouseover="this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.transform='translateY(0)'">
+
+            + Add Student
+
+        </a>
     </div>
 
-    <table style="width:100%; border-collapse:collapse; margin-top:30px; background:white; border-radius:16px; overflow:hidden; box-shadow: 0 10px 25px rgba(0,0,0,.05);">
-        <thead style="background: linear-gradient(45deg, #2563EB, #06B6D4); color:white;">
-            <tr>
-                <th style="padding:15px;">ID</th>
-                <th style="padding:15px;">Name</th>
-                <th style="padding:15px;">Gender</th>
-                <th style="padding:15px;">Email</th>
-                <th style="padding:15px;">Phone</th>
-                <th style="padding:15px;">Program</th>
-                <th style="padding:15px;">Semester</th>
-                <th style="padding:15px;">Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for student in students %}
-            <tr style="border-bottom: 1px solid #F1F5F9; text-align:center;">
-                <td style="padding:14px;">{{ student.student_id }}</td>
-                <td style="padding:14px;">{{ student.student_name }}</td>
-                <td style="padding:14px;">{{ student.get_gender_display }}</td>
-                <td style="padding:14px;">{{ student.email }}</td>
-                <td style="padding:14px;">{{ student.phone }}</td>
-                <td style="padding:14px;">{{ student.program.program_name }}</td>
-                <td style="padding:14px;">{{ student.semester }}</td>
-                <td style="padding:14px;">
-                    <a href="{% url 'edit_student' student.student_id %}" style="color:#2563EB; margin-right:12px;">Edit</a>
-                    <a href="{% url 'delete_student' student.student_id %}" style="color:red;">Delete</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="8" style="padding:20px; text-align:center; color:#64748B;">No students found.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <!-- Table -->
+    <div style="
+        background:white;
+        border-radius:18px;
+        overflow:hidden;
+        box-shadow:0 12px 30px rgba(0,0,0,.08);
+    ">
+
+        <table style="width:100%; border-collapse:collapse;">
+
+            <thead style="background:linear-gradient(135deg,#2563EB,#06B6D4); color:white;">
+
+                <tr>
+                    <th style="padding:18px; text-align:center;">ID</th>
+                    <th style="padding:18px; text-align:center;">Name</th>
+                    <th style="padding:18px; text-align:center;">Gender</th>
+                    <th style="padding:18px; text-align:center;">Email</th>
+                    <th style="padding:18px; text-align:center;">Phone</th>
+                    <th style="padding:18px; text-align:center;">Program</th>
+                    <th style="padding:18px; text-align:center;">Semester</th>
+                    <th style="padding:18px; text-align:center;">Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for student in students %}
+
+                <tr style="border-bottom:1px solid #E2E8F0; transition:.2s;"
+                    onmouseover="this.style.background='#F8FAFC'"
+                    onmouseout="this.style.background='white'">
+
+                    <td style="padding:16px; text-align:center;">{{ student.student_id }}</td>
+
+                    <td style="padding:16px; font-weight:600; color:#1E293B;">
+                        {{ student.student_name }}
+                    </td>
+
+                    <td style="padding:16px; text-align:center;">
+                        {{ student.get_gender_display }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ student.email }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ student.phone }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ student.program.program_name }}
+                    </td>
+
+                    <td style="padding:16px; text-align:center;">
+                        {{ student.semester }}
+                    </td>
+
+                    <td style="padding:16px; text-align:center;">
+
+                        <a href="{% url 'edit_student' student.student_id %}"
+                           style="
+                            text-decoration:none;
+                            color:#2563EB;
+                            font-weight:600;
+                            margin-right:15px;">
+                            ✏️ Edit
+                        </a>
+
+                        <a href="{% url 'delete_student' student.student_id %}"
+                           style="
+                            text-decoration:none;
+                            color:#EF4444;
+                            font-weight:600;">
+                            🗑 Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8"
+                        style="padding:35px; text-align:center; color:#64748B;">
+
+                        No students found.
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
 
 </section>
 
