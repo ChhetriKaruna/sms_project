@@ -1,0 +1,35 @@
+[33mcommit 662ccf1e4802a500ca48f2399f861e60b48882b1[m
+Author: Milan <bicte33@gmail.com>
+Date:   Thu Jun 4 00:27:04 2026 +0545
+
+    Clean repo: removed cache files and gitignored dbsqlite and other entries
+
+[33mcommit ad0c5d3eda704d4bc7623e973897a5d23612532c[m
+Author: Milan <bicte33@gmail.com>
+Date:   Wed Jun 3 23:49:32 2026 +0545
+
+    Table: Programd and Semester created along with data insertion
+
+[33mcommit cb7362e3d88fd9bd6c455873fc8319a17d45a028[m
+Author: Milan <bicte33@gmail.com>
+Date:   Sun May 31 10:14:15 2026 +0545
+
+    added student2 user
+
+[33mcommit ba88121844cfc76fd4ee603f2a88ef01344ea4eb[m
+Author: Tech-ch <chhetrikaruna02@gmail.com>
+Date:   Sat May 30 19:36:43 2026 +0545
+
+    your changes
+
+[33mcommit ebc139da9bd8f316ab7072bc0412bd20a3677d32[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/frontend_Udit[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Tech-ch <chhetrikaruna02@gmail.com>
+Date:   Thu May 28 18:18:02 2026 +0545
+
+    Added Dashboard
+
+[33mcommit 73d8e610c62262c2387e7bd8b7b25e7630c33c01[m
+Author: Tech-ch <chhetrikaruna02@gmail.com>
+Date:   Mon May 25 21:45:20 2026 +0545
+
+    login page
