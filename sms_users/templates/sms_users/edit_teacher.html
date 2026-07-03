@@ -1,0 +1,55 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Edit Teacher{% endblock %}
+
+{% block content %}
+
+<section style="padding: 120px 60px 60px;">
+
+    <h1>Edit Teacher</h1>
+
+    <div class="login-box" style="max-width:600px; margin-top:40px; text-align:left;">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Teacher Name</label>
+            <input type="text" name="teacher_name" value="{{ teacher.teacher_name }}" required>
+
+            <label>Gender</label>
+            <select name="gender" style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">
+                <option value="M" {% if teacher.gender == 'M' %}selected{% endif %}>Male</option>
+                <option value="F" {% if teacher.gender == 'F' %}selected{% endif %}>Female</option>
+                <option value="O" {% if teacher.gender == 'O' %}selected{% endif %}>Other</option>
+            </select>
+
+            <label>Date of Birth</label>
+            <input type="date" name="dob" value="{{ teacher.dob|date:'Y-m-d' }}" required>
+
+            <label>Email</label>
+            <input type="email" name="email" value="{{ teacher.email }}" required>
+
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ teacher.phone }}">
+
+            <label>Address</label>
+            <textarea
+                name="address"
+                style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">{{ teacher.address }}</textarea>
+
+            <button type="submit" class="login-submit" style="margin-top:16px;">
+                Save Changes
+            </button>
+
+            <a href="{% url 'teacher_list' %}"
+               style="display:block; text-align:center; margin-top:12px; color:#64748B;">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

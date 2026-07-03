@@ -1,9 +1,9 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect,get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
-from .models import Student, Program, Semester
-
+from .models import Student, Program, Semester,Teacher,Qualification,Course,Enrollment
+from django.db.models import Count
 
 # HOME PAGE
 def home(request):
@@ -157,3 +157,212 @@ def delete_student(request, student_id):
         return redirect('student_list')
     
     return render(request, 'sms_users/delete_student.html', {'student': student})
+
+def teacher_list(request):
+    teachers = Teacher.objects.all()
+    return render(
+        request,
+        'sms_users/teacher_list.html',
+        {'teachers': teachers}
+    )
+def add_teacher(request):
+
+    if request.method == 'POST':
+
+        teacher_name = request.POST.get('teacher_name')
+        gender = request.POST.get('gender')
+        dob = request.POST.get('dob')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+
+        Teacher.objects.create(
+            teacher_name=teacher_name,
+            gender=gender,
+            dob=dob,
+            email=email,
+            phone=phone,
+            address=address,
+        )
+
+        return redirect('teacher_list')
+
+    return render(request, 'sms_users/add_teacher.html')
+
+def edit_teacher(request, teacher_id):
+    teacher = Teacher.objects.get(teacher_id=teacher_id)
+
+    if request.method == 'POST':
+        teacher.teacher_name = request.POST.get('teacher_name')
+        teacher.gender = request.POST.get('gender')
+        teacher.dob = request.POST.get('dob')
+        teacher.email = request.POST.get('email')
+        teacher.phone = request.POST.get('phone')
+        teacher.address = request.POST.get('address')
+
+        teacher.save()
+
+        return redirect('teacher_list')
+
+    return render(request,'sms_users/edit_teacher.html',{'teacher': teacher})
+
+def delete_teacher(request, teacher_id):
+    teacher = Teacher.objects.get(teacher_id=teacher_id)
+
+    if request.method == 'POST':
+        teacher.delete()
+        return redirect('teacher_list')
+
+    return render(
+        request,
+        'sms_users/delete_teacher.html',
+        {'teacher': teacher}
+    )
+def qualification_list(request, teacher_id):
+    teacher = Teacher.objects.get(teacher_id=teacher_id)
+    qualifications = Qualification.objects.filter(teacher=teacher)
+
+    return render(
+        request,
+        'sms_users/qualification_list.html',
+        {
+            'teacher': teacher,
+            'qualifications': qualifications,
+        }
+    )
+def add_qualification(request, teacher_id):
+    teacher = Teacher.objects.get(teacher_id=teacher_id)
+
+    if request.method == 'POST':
+
+        Qualification.objects.create(
+            teacher=teacher,
+            degree_name=request.POST.get('degree_name'),
+            faculty=request.POST.get('faculty'),
+            institution=request.POST.get('institution'),
+            obtained_year=request.POST.get('obtained_year'),
+            gpa=request.POST.get('gpa'),
+        )
+
+        return redirect('qualification_list', teacher_id=teacher.teacher_id)
+
+    return render(
+        request,
+        'sms_users/add_qualification.html',
+        {
+            'teacher': teacher
+        }
+    )
+def edit_qualification(request, qualification_id):
+
+    qualification = Qualification.objects.get(
+        qualification_id=qualification_id
+    )
+
+    if request.method == "POST":
+
+        qualification.degree_name = request.POST.get("degree_name")
+        qualification.faculty = request.POST.get("faculty")
+        qualification.institution = request.POST.get("institution")
+        qualification.obtained_year = request.POST.get("obtained_year")
+        qualification.gpa = request.POST.get("gpa")
+
+        qualification.save()
+
+        return redirect(
+            'qualification_list',
+            teacher_id=qualification.teacher.teacher_id
+        )
+
+    return render(
+        request,
+        'sms_users/edit_qualification.html',
+        {
+            'qualification': qualification
+        }
+    )
+def delete_qualification(request, qualification_id):
+
+    qualification = Qualification.objects.get(
+        qualification_id=qualification_id
+    )
+
+    teacher_id = qualification.teacher.teacher_id  # save before delete
+
+    if request.method == "POST":
+        qualification.delete()
+        return redirect('qualification_list', teacher_id=teacher_id)
+
+    return render(
+        request,
+        'sms_users/delete_qualification.html',
+        {
+            'qualification': qualification
+        }
+    )
+
+def report_dashboard(request):
+
+    # 👨‍🏫 Teachers
+    total_teachers = Teacher.objects.count()
+    male_teachers = Teacher.objects.filter(gender="M").count()
+    female_teachers = Teacher.objects.filter(gender="F").count()
+
+    # 🎓 Students
+    total_students = Student.objects.count()
+    male_students = Student.objects.filter(gender="M").count()
+    female_students = Student.objects.filter(gender="F").count()
+
+    # 📚 Qualifications
+    total_qualifications = Qualification.objects.count()
+
+    # teachers with at least 1 qualification
+    teachers_with_qual = Qualification.objects.values('teacher').distinct().count()
+    no_qualification_teachers = total_teachers - teachers_with_qual
+
+    # ================= percentages =================
+    male_teacher_percent = (male_teachers / total_teachers * 100) if total_teachers else 0
+    female_teacher_percent = (female_teachers / total_teachers * 100) if total_teachers else 0
+
+    male_student_percent = (male_students / total_students * 100) if total_students else 0
+    female_student_percent = (female_students / total_students * 100) if total_students else 0
+
+    context = {
+        "total_teachers": total_teachers,
+        "total_students": total_students,
+        "total_qualifications": total_qualifications,
+
+        "male_teachers": male_teachers,
+        "female_teachers": female_teachers,
+        "male_students": male_students,
+        "female_students": female_students,
+
+        "male_teacher_percent": male_teacher_percent,
+        "female_teacher_percent": female_teacher_percent,
+        "male_student_percent": male_student_percent,
+        "female_student_percent": female_student_percent,
+
+        "no_qualification_teachers": no_qualification_teachers,
+    }
+
+    return render(request, "sms_users/report_dashboard.html", context)
+
+@login_required
+def teacher_profile(request):
+
+    # try email first
+    # teacher = Teacher.objects.filter(email=request.user.email).first()
+    teacher = Teacher.objects.get(user=request.user)
+    # fallback: try username match (IMPORTANT FOR YOUR CASE)
+    if not teacher:
+        teacher = Teacher.objects.filter(email=request.user.username).first()
+
+    if not teacher:
+        return HttpResponse("Teacher profile not found")
+
+    qualifications = Qualification.objects.filter(teacher=teacher)
+
+    return render(request, "sms_users/teacher_profile.html", {
+        "teacher": teacher,
+        "qualifications": qualifications
+    })

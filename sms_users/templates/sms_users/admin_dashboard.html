@@ -36,6 +36,7 @@
            box-shadow:0 10px 25px rgba(0,0,0,0.08);
            transition:.3s;
            border-left:6px solid #2563EB;
+           display:block;
         "
         onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 16px 35px rgba(37,99,235,.18)'"
         onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,.08)'">
@@ -57,13 +58,20 @@
         </a>
 
         <!-- Teachers -->
-        <div style="
-            background:#ffffff;
-            border-radius:18px;
-            padding:30px;
-            box-shadow:0 10px 25px rgba(0,0,0,.08);
-            border-left:6px solid #10B981;
-        ">
+        <a href="{% url 'teacher_list' %}"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           transition:.3s;
+           border-left:6px solid #10B981;
+           display:block;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 16px 35px rgba(16,185,129,.18)'"
+        onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,.08)'">
 
             <div style="font-size:42px;">👨‍🏫</div>
 
@@ -79,16 +87,23 @@
                 Keep track of all teachers and their information.
             </p>
 
-        </div>
+        </a>
 
         <!-- Reports -->
-        <div style="
-            background:#ffffff;
-            border-radius:18px;
-            padding:30px;
-            box-shadow:0 10px 25px rgba(0,0,0,.08);
-            border-left:6px solid #F59E0B;
-        ">
+        <a href="{% url 'report_dashboard' %}"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           transition:.3s;
+           border-left:6px solid #F59E0B;
+           display:block;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'; this.style.boxShadow='0 16px 35px rgba(245,158,11,.18)'"
+        onmouseout="this.style.transform='translateY(0px)'; this.style.boxShadow='0 10px 25px rgba(0,0,0,.08)'">
 
             <div style="font-size:42px;">📊</div>
 
@@ -100,7 +115,7 @@
                 Access attendance reports, academic performance, and other important analytics.
             </p>
 
-        </div>
+        </a>
 
     </div>
 

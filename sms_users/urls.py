@@ -44,5 +44,36 @@ urlpatterns = [
         'students/delete/<int:student_id>/',
         views.delete_student,
         name='delete_student'
+ 
     ),
+    path('teachers/', views.teacher_list, name='teacher_list'),
+path('teachers/add/', views.add_teacher, name='add_teacher'),
+path('teachers/edit/<int:teacher_id>/', views.edit_teacher, name='edit_teacher'),
+path('teachers/delete/<int:teacher_id>/', views.delete_teacher, name='delete_teacher'),
+
+path(
+    'teachers/<int:teacher_id>/qualifications/',
+    views.qualification_list,
+    name='qualification_list'
+),
+
+path(
+    'teachers/<int:teacher_id>/qualifications/add/',
+    views.add_qualification,
+    name='add_qualification'
+),
+
+path(
+    'qualifications/edit/<int:qualification_id>/',
+    views.edit_qualification,
+    name='edit_qualification'
+),
+
+path(
+    'qualifications/delete/<int:qualification_id>/',
+    views.delete_qualification,
+    name='delete_qualification'
+),
+path('report/', views.report_dashboard, name='report_dashboard'),
+path("teacher-profile/", views.teacher_profile, name="teacher_profile"),
 ]

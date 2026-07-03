@@ -1,6 +1,5 @@
 from django.db import models
 
-
 class Program(models.Model):
     program_id = models.AutoField(primary_key=True)
     program_name = models.CharField(max_length=100)
@@ -57,7 +56,6 @@ class Teacher(models.Model):
         ("F", "Female"),
         ("O", "Other"),
     ]
-
     teacher_id = models.AutoField(primary_key=True)
     teacher_name = models.CharField(max_length=100)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
