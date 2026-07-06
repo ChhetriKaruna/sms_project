@@ -76,4 +76,5 @@ path(
 ),
 path('report/', views.report_dashboard, name='report_dashboard'),
 path("teacher-profile/", views.teacher_profile, name="teacher_profile"),
+path("teacher-courses/",views.teacher_courses,name="teacher_courses",),
 ]

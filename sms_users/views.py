@@ -4,7 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from .models import Student, Program, Semester,Teacher,Qualification,Course,Enrollment
 from django.db.models import Count
-
+from django.contrib.auth.models import User, Group
+from django.contrib import messages
+from .models import TeacherAssignment
 # HOME PAGE
 def home(request):
     return HttpResponse("Home Page")
@@ -159,24 +161,51 @@ def delete_student(request, student_id):
     return render(request, 'sms_users/delete_student.html', {'student': student})
 
 def teacher_list(request):
-    teachers = Teacher.objects.all()
+    teachers = Teacher.objects.select_related("user").all()
     return render(
         request,
         'sms_users/teacher_list.html',
         {'teachers': teachers}
     )
+
+@login_required
 def add_teacher(request):
 
-    if request.method == 'POST':
+    if request.method == "POST":
 
-        teacher_name = request.POST.get('teacher_name')
-        gender = request.POST.get('gender')
-        dob = request.POST.get('dob')
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
+        teacher_name = request.POST.get("teacher_name")
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        gender = request.POST.get("gender")
+        dob = request.POST.get("dob")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        address = request.POST.get("address")
 
+        # Check if username already exists
+        if User.objects.filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return render(request, "sms_users/add_teacher.html")
+
+        # Check if email already exists
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Email already exists.")
+            return render(request, "sms_users/add_teacher.html")
+
+        # Create Django User
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            password=password
+        )
+
+        # Add user to Teacher group
+        teacher_group, created = Group.objects.get_or_create(name="Teacher")
+        user.groups.add(teacher_group)
+
+        # Create Teacher record
         Teacher.objects.create(
+            user=user,
             teacher_name=teacher_name,
             gender=gender,
             dob=dob,
@@ -185,74 +214,149 @@ def add_teacher(request):
             address=address,
         )
 
-        return redirect('teacher_list')
+        messages.success(request, "Teacher added successfully.")
 
-    return render(request, 'sms_users/add_teacher.html')
+        return redirect("teacher_list")
 
+    return render(request, "sms_users/add_teacher.html")
+
+@login_required
 def edit_teacher(request, teacher_id):
+
     teacher = Teacher.objects.get(teacher_id=teacher_id)
+    user = teacher.user
 
-    if request.method == 'POST':
-        teacher.teacher_name = request.POST.get('teacher_name')
-        teacher.gender = request.POST.get('gender')
-        teacher.dob = request.POST.get('dob')
-        teacher.email = request.POST.get('email')
-        teacher.phone = request.POST.get('phone')
-        teacher.address = request.POST.get('address')
+    if request.method == "POST":
 
+        teacher_name = request.POST.get("teacher_name")
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+        gender = request.POST.get("gender")
+        dob = request.POST.get("dob")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        address = request.POST.get("address")
+
+        # Check username
+        if User.objects.exclude(id=user.id).filter(username=username).exists():
+            messages.error(request, "Username already exists.")
+            return render(request, "sms_users/edit_teacher.html", {
+                "teacher": teacher
+            })
+
+        # Check email
+        if User.objects.exclude(id=user.id).filter(email=email).exists():
+            messages.error(request, "Email already exists.")
+            return render(request, "sms_users/edit_teacher.html", {
+                "teacher": teacher
+            })
+
+        # Update Teacher table
+        teacher.teacher_name = teacher_name
+        teacher.gender = gender
+        teacher.dob = dob
+        teacher.email = email
+        teacher.phone = phone
+        teacher.address = address
         teacher.save()
 
-        return redirect('teacher_list')
+        # Update Django User
+        user.username = username
+        user.email = email
 
-    return render(request,'sms_users/edit_teacher.html',{'teacher': teacher})
+        # Update password only if entered
+        if password.strip():
+            user.set_password(password)
 
+        user.save()
+
+        messages.success(request, "Teacher updated successfully.")
+
+        return redirect("teacher_list")
+
+    return render(request, "sms_users/edit_teacher.html", {
+        "teacher": teacher
+    })
+@login_required
 def delete_teacher(request, teacher_id):
-    teacher = Teacher.objects.get(teacher_id=teacher_id)
 
-    if request.method == 'POST':
+    teacher = get_object_or_404(Teacher, teacher_id=teacher_id)
+
+    if request.method == "POST":
+
+        user = teacher.user
+
         teacher.delete()
-        return redirect('teacher_list')
+
+        if user:
+            user.delete()
+
+        messages.success(request, "Teacher deleted successfully.")
+
+        return redirect("teacher_list")
 
     return render(
         request,
-        'sms_users/delete_teacher.html',
-        {'teacher': teacher}
-    )
-def qualification_list(request, teacher_id):
-    teacher = Teacher.objects.get(teacher_id=teacher_id)
-    qualifications = Qualification.objects.filter(teacher=teacher)
-
-    return render(
-        request,
-        'sms_users/qualification_list.html',
+        "sms_users/delete_teacher.html",
         {
-            'teacher': teacher,
-            'qualifications': qualifications,
+            "teacher": teacher
         }
     )
-def add_qualification(request, teacher_id):
-    teacher = Teacher.objects.get(teacher_id=teacher_id)
 
-    if request.method == 'POST':
+@login_required
+def qualification_list(request, teacher_id):
+
+    teacher = get_object_or_404(
+        Teacher,
+        teacher_id=teacher_id
+    )
+
+    qualifications = Qualification.objects.filter(
+        teacher=teacher
+    )
+
+    return render(
+        request,
+        "sms_users/qualification_list.html",
+        {
+            "teacher": teacher,
+            "qualifications": qualifications,
+        }
+    )
+@login_required
+def add_qualification(request, teacher_id):
+
+    teacher = get_object_or_404(
+        Teacher,
+        teacher_id=teacher_id
+    )
+
+    if request.method == "POST":
 
         Qualification.objects.create(
             teacher=teacher,
-            degree_name=request.POST.get('degree_name'),
-            faculty=request.POST.get('faculty'),
-            institution=request.POST.get('institution'),
-            obtained_year=request.POST.get('obtained_year'),
-            gpa=request.POST.get('gpa'),
+            degree_name=request.POST.get("degree_name"),
+            faculty=request.POST.get("faculty"),
+            institution=request.POST.get("institution"),
+            obtained_year=request.POST.get("obtained_year"),
+            gpa=request.POST.get("gpa"),
         )
 
-        return redirect('qualification_list', teacher_id=teacher.teacher_id)
+        messages.success(request, "Qualification added successfully.")
+
+        return redirect(
+            "qualification_list",
+            teacher_id=teacher.teacher_id
+        )
 
     return render(
         request,
-        'sms_users/add_qualification.html',
+        "sms_users/add_qualification.html",
         {
-            'teacher': teacher
+            "teacher": teacher
         }
     )
+
 def edit_qualification(request, qualification_id):
 
     qualification = Qualification.objects.get(
@@ -350,19 +454,32 @@ def report_dashboard(request):
 @login_required
 def teacher_profile(request):
 
-    # try email first
-    # teacher = Teacher.objects.filter(email=request.user.email).first()
-    teacher = Teacher.objects.get(user=request.user)
-    # fallback: try username match (IMPORTANT FOR YOUR CASE)
-    if not teacher:
-        teacher = Teacher.objects.filter(email=request.user.username).first()
+    print("Logged in user:", request.user)
 
-    if not teacher:
+    teacher = Teacher.objects.filter(user=request.user).first()
+
+    print("Teacher:", teacher)
+
+    if teacher is None:
         return HttpResponse("Teacher profile not found")
 
     qualifications = Qualification.objects.filter(teacher=teacher)
 
-    return render(request, "sms_users/teacher_profile.html", {
-        "teacher": teacher,
-        "qualifications": qualifications
+    return render(
+        request,
+        "sms_users/teacher_profile.html",
+        {
+            "teacher": teacher,
+            "qualifications": qualifications,
+        },
+    )
+
+@login_required
+def teacher_courses(request):
+    teacher = Teacher.objects.filter(user=request.user).first()
+
+    courses = Course.objects.filter(teacher=teacher)  # if relation exists
+
+    return render(request, "sms_users/teacher_courses.html", {
+        "courses": courses
     })

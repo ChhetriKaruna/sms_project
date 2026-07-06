@@ -47,15 +47,23 @@ class Student(models.Model):
     def __str__(self):
         return f"{self.student_id} - {self.student_name}"
 
-
-
+from django.contrib.auth.models import User
 
 class Teacher(models.Model):
+
     GENDER_CHOICES = [
         ("M", "Male"),
         ("F", "Female"),
         ("O", "Other"),
     ]
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True
+    )
+
     teacher_id = models.AutoField(primary_key=True)
     teacher_name = models.CharField(max_length=100)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
@@ -65,7 +73,7 @@ class Teacher(models.Model):
     address = models.TextField()
 
     def __str__(self):
-        return f"{self.teacher_id} - {self.teacher_name}"
+        return self.teacher_name
 
 
 class Qualification(models.Model):

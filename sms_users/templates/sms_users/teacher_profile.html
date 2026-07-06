@@ -1,51 +1,143 @@
 {% extends 'sms_users/base.html' %}
 
-{% block title %}Teacher Profile{% endblock %}
+{% block title %}Teacher Dashboard{% endblock %}
 
 {% block content %}
-
-<section style="padding:120px 60px; background:#F8FAFC; min-height:100vh;">
+<section style="padding:120px 60px 60px; background:#F8FAFC; min-height:100vh;">
 
     <!-- Header -->
-    <h1 style="color:#1E293B; margin-bottom:30px;">
-        👤 Teacher Profile
-    </h1>
+    <div style="margin-bottom:40px;">
+        <h1 style="margin:0; font-size:36px; color:#1E293B;">
+            Teacher Dashboard
+        </h1>
 
-    <!-- Personal Info -->
-    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:30px;">
-
-        <h3 style="color:#1E293B;">Personal Information</h3>
-        <hr>
-
-        <p><b>Name:</b> {{ teacher.teacher_name }}</p>
-        <p><b>Email:</b> {{ teacher.email }}</p>
-        <p><b>Phone:</b> {{ teacher.phone }}</p>
-        <p><b>Gender:</b> {{ teacher.gender }}</p>
-        <p><b>DOB:</b> {{ teacher.dob }}</p>
-        <p><b>Address:</b> {{ teacher.address }}</p>
-
+        <p style="margin-top:10px; color:#64748B; font-size:17px;">
+            Manage your courses, attendance, and marks.
+        </p>
     </div>
 
-    <!-- Qualifications -->
-    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+    <!-- Dashboard Cards -->
+    <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+        gap:30px;
+    ">
 
-        <h3 style="color:#1E293B;">
-            Qualifications ({{ total_qualifications }})
-        </h3>
+        <!-- Profile -->
+        <a href="{% url 'teacher_profile' %}"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           border-left:6px solid #6366F1;
+           display:block;
+           transition:.3s;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'"
+        onmouseout="this.style.transform='translateY(0px)'">
 
-        <hr>
+            <div style="font-size:42px;">👤</div>
 
-        {% for q in qualifications %}
-            <div style="padding:15px; border-bottom:1px solid #eee;">
-                <p><b>Degree:</b> {{ q.degree_name }}</p>
-                <p><b>Faculty:</b> {{ q.faculty }}</p>
-                <p><b>Institution:</b> {{ q.institution }}</p>
-                <p><b>Year:</b> {{ q.obtained_year }}</p>
-                <p><b>GPA:</b> {{ q.gpa }}</p>
-            </div>
-        {% empty %}
-            <p>No qualifications added.</p>
-        {% endfor %}
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Profile
+            </h3>
+
+            <p style="margin:0; color:#64748B;">
+                View your personal details and qualifications.
+            </p>
+
+        </a>
+
+        <!-- My Courses -->
+        <a href="#courses"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           border-left:6px solid #10B981;
+           display:block;
+           transition:.3s;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'"
+        onmouseout="this.style.transform='translateY(0px)'">
+
+            <div style="font-size:42px;">📚</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                My Courses
+            </h3>
+
+            <h2 style="margin:0; color:#10B981;">
+                {{ total_courses }}
+            </h2>
+
+            <p style="margin-top:10px; color:#64748B;">
+                Courses assigned to you.
+            </p>
+
+        </a>
+
+        <!-- Attendance -->
+        <a href="#"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           border-left:6px solid #F59E0B;
+           display:block;
+           transition:.3s;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'"
+        onmouseout="this.style.transform='translateY(0px)'">
+
+            <div style="font-size:42px;">📅</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Attendance
+            </h3>
+
+            <p style="margin:0; color:#64748B;">
+                Mark and view student attendance.
+            </p>
+
+        </a>
+
+        <!-- Marks -->
+        <a href="#"
+           style="
+           text-decoration:none;
+           color:inherit;
+           background:#ffffff;
+           border-radius:18px;
+           padding:30px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08);
+           border-left:6px solid #EF4444;
+           display:block;
+           transition:.3s;
+        "
+        onmouseover="this.style.transform='translateY(-6px)'"
+        onmouseout="this.style.transform='translateY(0px)'">
+
+            <div style="font-size:42px;">📝</div>
+
+            <h3 style="margin:18px 0 10px; color:#1E293B;">
+                Marks
+            </h3>
+
+            <p style="margin:0; color:#64748B;">
+                Enter and manage exam marks.
+            </p>
+
+        </a>
 
     </div>
 

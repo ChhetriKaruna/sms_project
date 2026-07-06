@@ -1,0 +1,55 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+
+<section style="padding:120px 60px; background:#F8FAFC; min-height:100vh;">
+
+    <h1 style="margin-bottom:30px;">📚 My Courses</h1>
+
+    {% if courses %}
+
+    <table style="width:100%; background:white; border-collapse:collapse;
+        border-radius:12px; overflow:hidden; box-shadow:0 5px 20px rgba(0,0,0,.08);">
+
+        <thead style="background:#2563EB; color:white;">
+            <tr>
+                <th style="padding:15px;">Course Code</th>
+                <th style="padding:15px;">Course Name</th>
+                <th style="padding:15px;">Program</th>
+                <th style="padding:15px;">Semester</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for course in courses %}
+            <tr style="text-align:center; border-bottom:1px solid #ddd;">
+
+                <td style="padding:15px;">{{ course.course_code }}</td>
+                <td style="padding:15px;">{{ course.course_name }}</td>
+                <td style="padding:15px;">{{ course.program.program_name }}</td>
+                <td style="padding:15px;">{{ course.semester.semester_name }}</td>
+
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+    {% else %}
+
+    <div style="background:white; padding:40px; text-align:center;
+        border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,.08);">
+
+        <h2>No courses assigned.</h2>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
