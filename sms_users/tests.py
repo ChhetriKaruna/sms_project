@@ -18,6 +18,36 @@ class TeacherAttendanceTests(TestCase):
             address='Test Address'
         )
 
+    def test_teacher_dashboard_creates_profile_for_teacher_without_profile(self):
+        user = User.objects.create_user(username='teacher_without_profile', password='secret123')
+        user.groups.add(self.group)
+
+        self.client.login(username='teacher_without_profile', password='secret123')
+        response = self.client.get('/teacher-dashboard/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Teacher Dashboard')
+        self.assertTrue(Teacher.objects.filter(user=user).exists())
+
+    def test_teacher_dashboard_reuses_existing_teacher_profile_by_email(self):
+        existing_teacher = Teacher.objects.create(
+            teacher_name='Legacy Teacher',
+            gender='M',
+            dob='1990-01-01',
+            email='legacy@example.com',
+            phone='1234567890',
+            address='Legacy Address'
+        )
+        user = User.objects.create_user(username='legacyteacher', password='secret123', email='legacy@example.com')
+        user.groups.add(self.group)
+
+        self.client.login(username='legacyteacher', password='secret123')
+        response = self.client.get('/teacher-dashboard/')
+
+        self.assertEqual(response.status_code, 200)
+        existing_teacher.refresh_from_db()
+        self.assertEqual(existing_teacher.user, user)
+
     def test_teacher_attendance_page_loads(self):
         self.client.login(username='teacher1', password='secret123')
         response = self.client.get('/teacher-attendance/')

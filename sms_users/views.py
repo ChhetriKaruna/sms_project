@@ -3,14 +3,24 @@ from datetime import date
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
-from .models import Student, Program, Semester, Teacher, Qualification, Course, Enrollment, Attendance
-from django.db import IntegrityError
-from django.db.models import Count, Q
 from django.contrib.auth.models import User, Group
 from django.contrib import messages
-from .models import TeacherAssignment
-from .forms import CourseForm, EnrollmentForm
+from django.http import HttpResponse
+from django.db import IntegrityError
+from django.db.models import Count, Q
+
+from .models import (
+    Student,
+    Program,
+    Semester,
+    Teacher,
+    Qualification,
+    Course,
+    Enrollment,
+    Attendance,
+    TeacherAssignment,
+)
+from .forms import CourseForm, EnrollmentForm, CreateAccountForm, ResetPasswordForm
 # HOME PAGE
 def home(request):
     context = {
@@ -35,10 +45,19 @@ def login_view(request):
         elif 'Student' in groups:
             return redirect('student_dashboard')
 
+    # Role passed from the landing page cards (e.g. ?role=Admin)
+    role = request.GET.get('role', '').strip()
+    valid_roles = ('Admin', 'Teacher', 'Student')
+    if role not in valid_roles:
+        role = ''   # ignore unknown/tampered values
+
     if request.method == "POST":
 
         username = request.POST.get('username')
         password = request.POST.get('password')
+        role     = request.POST.get('role', '').strip()
+        if role not in valid_roles:
+            role = ''
 
         user = authenticate(
             request,
@@ -48,23 +67,29 @@ def login_view(request):
 
         if user is not None:
 
+            groups = list(user.groups.values_list('name', flat=True))
+
+            # Role-specific validation: if a role was selected, the user MUST belong to it
+            if role and role not in groups:
+                role_icons = {'Admin': '🛡️', 'Teacher': '👨‍🏫', 'Student': '🎓'}
+                return render(
+                    request,
+                    'sms_users/login.html',
+                    {
+                        'error': f'These credentials are not authorised for {role} login.',
+                        'role': role,
+                    }
+                )
+
             login(request, user)
 
-            # GET USER GROUPS (IMPORTANT DEBUG STEP)
-            groups = user.groups.values_list('name', flat=True)
-            print("USER:", user.username)
-            print("GROUPS:", list(groups))
-
-            # ROLE BASED REDIRECTION
+            # Role-based redirection
             if 'Admin' in groups:
                 return redirect('admin_dashboard')
-
             elif 'Teacher' in groups:
                 return redirect('teacher_dashboard')
-
             elif 'Student' in groups:
                 return redirect('student_dashboard')
-
             else:
                 return HttpResponse("No role assigned to this user. Please contact admin.")
 
@@ -72,10 +97,10 @@ def login_view(request):
             return render(
                 request,
                 'sms_users/login.html',
-                {'error': 'Invalid username or password'}
+                {'error': 'Invalid username or password', 'role': role}
             )
 
-    return render(request, 'sms_users/login.html')
+    return render(request, 'sms_users/login.html', {'role': role})
 
 
 # LOGOUT VIEW
@@ -320,6 +345,47 @@ def delete_course(request, course_id):
     })
 
 
+def get_or_create_teacher_profile(user):
+    teacher = Teacher.objects.filter(user=user).first()
+    if teacher:
+        return teacher
+
+    if not user.groups.filter(name='Teacher').exists():
+        teacher_group, _ = Group.objects.get_or_create(name='Teacher')
+        user.groups.add(teacher_group)
+
+    candidate_teacher = None
+    if user.email:
+        candidate_teacher = Teacher.objects.filter(email=user.email).first()
+    if candidate_teacher is None and user.get_full_name():
+        candidate_teacher = Teacher.objects.filter(teacher_name__iexact=user.get_full_name()).first()
+    if candidate_teacher is None:
+        candidate_teacher = Teacher.objects.filter(teacher_name__iexact=user.username).first()
+
+    if candidate_teacher is not None:
+        if candidate_teacher.user_id is None:
+            candidate_teacher.user = user
+            candidate_teacher.save(update_fields=['user'])
+        return candidate_teacher
+
+    base_email = user.email or f"{user.username}@example.com"
+    candidate_email = base_email
+    counter = 1
+    while Teacher.objects.filter(email=candidate_email).exists() or User.objects.filter(email=candidate_email).exclude(pk=user.pk).exists():
+        candidate_email = f"{user.username}{counter}@example.com"
+        counter += 1
+
+    return Teacher.objects.create(
+        user=user,
+        teacher_name=user.get_full_name() or user.username,
+        gender='O',
+        dob=date(2000, 1, 1),
+        email=candidate_email,
+        phone='',
+        address='',
+    )
+
+
 # TEACHER DASHBOARD
 @login_required
 def teacher_dashboard(request):
@@ -328,7 +394,7 @@ def teacher_dashboard(request):
     if not request.user.groups.filter(name='Teacher').exists():
         return HttpResponse("Access Denied")
 
-    teacher = Teacher.objects.filter(user=request.user).first()
+    teacher = get_or_create_teacher_profile(request.user)
     total_courses = TeacherAssignment.objects.filter(
         teacher=teacher,
         is_active=True
@@ -381,7 +447,10 @@ def add_student(request):
 
 @login_required
 def student_list(request):
-    students = Student.objects.all()
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    students = Student.objects.select_related('user').all()
     return render(request, 'sms_users/student_list.html', {'students': students})
 
 
@@ -716,7 +785,7 @@ def teacher_attendance(request):
     if not request.user.groups.filter(name='Teacher').exists():
         return HttpResponse("Access Denied")
 
-    teacher = Teacher.objects.filter(user=request.user).first()
+    teacher = get_or_create_teacher_profile(request.user)
     assignments = []
     if teacher:
         assignments = TeacherAssignment.objects.filter(
@@ -776,7 +845,7 @@ def teacher_marks(request):
     if not request.user.groups.filter(name='Teacher').exists():
         return HttpResponse("Access Denied")
 
-    teacher = Teacher.objects.filter(user=request.user).first()
+    teacher = get_or_create_teacher_profile(request.user)
     assignments = []
     if teacher:
         assignments = TeacherAssignment.objects.filter(
@@ -834,18 +903,12 @@ def teacher_marks(request):
 
 @login_required
 def teacher_profile(request):
+    if not request.user.groups.filter(name='Teacher').exists():
+        return HttpResponse("Access Denied")
 
-    print("Logged in user:", request.user)
-
-    teacher = Teacher.objects.filter(user=request.user).first()
-
-    print("Teacher:", teacher)
-
-    if teacher is None:
-        return HttpResponse("Teacher profile not found")
+    teacher = get_or_create_teacher_profile(request.user)
 
     qualifications = Qualification.objects.filter(teacher=teacher)
-
     return render(
         request,
         "sms_users/teacher_profile.html",
@@ -855,9 +918,13 @@ def teacher_profile(request):
         },
     )
 
+
 @login_required
 def teacher_courses(request):
-    teacher = Teacher.objects.filter(user=request.user).first()
+    if not request.user.groups.filter(name='Teacher').exists():
+        return HttpResponse("Access Denied")
+
+    teacher = get_or_create_teacher_profile(request.user)
 
     assignments = []
     if teacher:
@@ -867,7 +934,45 @@ def teacher_courses(request):
         ).select_related('course__program', 'course__semester')
 
     return render(request, "sms_users/teacher_courses.html", {
-        "assignments": assignments
+        "assignments": assignments,
+    })
+
+
+# ==============================================================
+# STUDENT ACCOUNT MANAGEMENT
+# ==============================================================
+
+@login_required
+def create_student_account(request, student_id):
+    """Admin creates a Django login account for a Student."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    student = get_object_or_404(Student, student_id=student_id)
+
+    # Guard: prevent duplicate accounts
+    if student.user is not None:
+        messages.error(request, f"'{student.student_name}' already has a login account.")
+        return redirect('student_list')
+
+    form = CreateAccountForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = User.objects.create_user(
+            username=form.cleaned_data['username'],
+            password=form.cleaned_data['password'],
+            email=student.email,
+        )
+        student_group, _ = Group.objects.get_or_create(name='Student')
+        user.groups.add(student_group)
+        student.user = user
+        student.save()
+        messages.success(request, f"Login account created successfully for {student.student_name}.")
+        return redirect('student_list')
+
+    return render(request, 'sms_users/create_account.html', {
+        'form': form,
+        'person_name': student.student_name,
+        'role': 'Student',
     })
 
 
@@ -889,3 +994,133 @@ def teacher_course_detail(request, assignment_id):
         "assignment": assignment,
         "enrollments": enrollments,
     })
+
+
+@login_required
+def reset_student_password(request, student_id):
+    """Admin resets the password of a Student's login account."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    student = get_object_or_404(Student, student_id=student_id)
+    if student.user is None:
+        messages.error(request, f"'{student.student_name}' has no login account.")
+        return redirect('student_list')
+
+    form = ResetPasswordForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        student.user.set_password(form.cleaned_data['new_password'])
+        student.user.save()
+        messages.success(request, f"Password reset successfully for {student.student_name}.")
+        return redirect('student_list')
+
+    return render(request, 'sms_users/reset_password.html', {
+        'form': form,
+        'person_name': student.student_name,
+        'role': 'Student',
+    })
+
+
+@login_required
+def toggle_student_account(request, student_id):
+    """Admin enables or disables a Student's login account."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    student = get_object_or_404(Student, student_id=student_id)
+    if student.user is None:
+        messages.error(request, f"'{student.student_name}' has no login account.")
+        return redirect('student_list')
+
+    if request.method == 'POST':
+        user = student.user
+        user.is_active = not user.is_active
+        user.save()
+        state = "enabled" if user.is_active else "disabled"
+        messages.success(request, f"Account for {student.student_name} has been {state}.")
+
+    return redirect('student_list')
+
+
+# ==============================================================
+# TEACHER ACCOUNT MANAGEMENT
+# ==============================================================
+
+@login_required
+def create_teacher_account(request, teacher_id):
+    """Admin creates a Django login account for a Teacher."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    teacher = get_object_or_404(Teacher, teacher_id=teacher_id)
+
+    # Guard: prevent duplicate accounts
+    if teacher.user is not None:
+        messages.error(request, f"'{teacher.teacher_name}' already has a login account.")
+        return redirect('teacher_list')
+
+    form = CreateAccountForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = User.objects.create_user(
+            username=form.cleaned_data['username'],
+            password=form.cleaned_data['password'],
+            email=teacher.email,
+        )
+        teacher_group, _ = Group.objects.get_or_create(name='Teacher')
+        user.groups.add(teacher_group)
+        teacher.user = user
+        teacher.save()
+        messages.success(request, f"Login account created successfully for {teacher.teacher_name}.")
+        return redirect('teacher_list')
+
+    return render(request, 'sms_users/create_account.html', {
+        'form': form,
+        'person_name': teacher.teacher_name,
+        'role': 'Teacher',
+    })
+
+
+@login_required
+def reset_teacher_password(request, teacher_id):
+    """Admin resets the password of a Teacher's login account."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    teacher = get_object_or_404(Teacher, teacher_id=teacher_id)
+    if teacher.user is None:
+        messages.error(request, f"'{teacher.teacher_name}' has no login account.")
+        return redirect('teacher_list')
+
+    form = ResetPasswordForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        teacher.user.set_password(form.cleaned_data['new_password'])
+        teacher.user.save()
+        messages.success(request, f"Password reset successfully for {teacher.teacher_name}.")
+        return redirect('teacher_list')
+
+    return render(request, 'sms_users/reset_password.html', {
+        'form': form,
+        'person_name': teacher.teacher_name,
+        'role': 'Teacher',
+    })
+
+
+@login_required
+def toggle_teacher_account(request, teacher_id):
+    """Admin enables or disables a Teacher's login account."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    teacher = get_object_or_404(Teacher, teacher_id=teacher_id)
+    if teacher.user is None:
+        messages.error(request, f"'{teacher.teacher_name}' has no login account.")
+        return redirect('teacher_list')
+
+    if request.method == 'POST':
+        user = teacher.user
+        user.is_active = not user.is_active
+        user.save()
+        state = "enabled" if user.is_active else "disabled"
+        messages.success(request, f"Account for {teacher.teacher_name} has been {state}.")
+
+    return redirect('teacher_list')

@@ -1,11 +1,12 @@
 {% extends 'sms_users/base.html' %}
 
-{% block title %}Login{% endblock %}
+{% block title %}{% if role %}{{ role }} Login{% else %}Login{% endif %}{% endblock %}
 
 {% block content %}
 
 <div class="login-page-wrapper">
     <div class="login-box">
+
         <a href="{% url 'home' %}" style="
             display: inline-flex;
             align-items: center;
@@ -19,35 +20,54 @@
         " onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#64748B'">
             &#8592; Back to Home
         </a>
-        <h2>Role Based Login</h2>
+
+        <!-- Role-specific heading -->
+        {% if role == 'Admin' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#128737;</div>
+            <h2>Admin Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Admin credentials are accepted here.</p>
+        {% elif role == 'Teacher' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#128104;&#8205;&#127979;</div>
+            <h2>Teacher Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Teacher credentials are accepted here.</p>
+        {% elif role == 'Student' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#127891;</div>
+            <h2>Student Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Student credentials are accepted here.</p>
+        {% else %}
+            <h2>Role Based Login</h2>
+        {% endif %}
 
         <form method="POST">
-
             {% csrf_token %}
+            <!-- Carry the role through POST so validation works -->
+            <input type="hidden" name="role" value="{{ role }}">
 
             <input type="text"
                 name="username"
-                placeholder="Enter Username">
+                placeholder="Enter Username"
+                autocomplete="username">
 
             <br><br>
 
             <input type="password"
                 name="password"
-                placeholder="Enter Password">
+                placeholder="Enter Password"
+                autocomplete="current-password">
 
             <br><br>
 
             <button type="submit" class="login-submit">
-                Login
+                Login as {{ role|default:"User" }}
             </button>
-
         </form>
 
         {% if error %}
-        <p style="color:red; margin-top:15px;">
+        <p style="color:#EF4444; margin-top:15px; font-weight:600; font-size:14px;">
             {{ error }}
         </p>
         {% endif %}
+
     </div>
 </div>
 

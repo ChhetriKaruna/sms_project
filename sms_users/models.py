@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 class Program(models.Model):
     program_id = models.AutoField(primary_key=True)
@@ -43,6 +44,14 @@ class Student(models.Model):
     address = models.TextField()
     program = models.ForeignKey(Program, on_delete=models.CASCADE)
     semester = models.ForeignKey(Semester, on_delete=models.CASCADE)
+    # Login account — null means no account created yet (two-step process)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='student_profile'
+    )
 
     def __str__(self):
         return f"{self.student_id} - {self.student_name}"
@@ -71,6 +80,14 @@ class Teacher(models.Model):
     email = models.EmailField(unique=True)
     phone = models.CharField(max_length=15)
     address = models.TextField()
+    # Login account — null means no account created yet (two-step process)
+    user = models.OneToOneField(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='teacher_profile'
+    )
 
     def __str__(self):
         return self.teacher_name

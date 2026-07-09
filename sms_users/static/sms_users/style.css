@@ -95,11 +95,13 @@ color:#2563EB;
 
 .hero{
 
-height:100vh;
+min-height:100vh;
+
+height:auto;
 
 display:flex;
 
-justify-content:center;
+justify-content:flex-start;
 
 align-items:center;
 
@@ -107,7 +109,7 @@ flex-direction:column;
 
 text-align:center;
 
-padding:30px;
+padding:160px 30px 60px;
 
 background:
 
@@ -233,16 +235,18 @@ display:flex;
 
 justify-content:center;
 
-gap:30px;
+gap:20px;
 
-flex-wrap:wrap;
+flex-wrap:nowrap;
 
 margin-top:30px;
 }
 
 .role-card{
 
-width:240px;
+flex:1 1 0;
+
+min-width:0;
 
 padding:30px;
 
