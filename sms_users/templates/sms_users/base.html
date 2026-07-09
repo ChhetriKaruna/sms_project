@@ -68,6 +68,22 @@
 <div class="main-content">
 {% endif %}
 
+<!-- Django messages (success / error / info) -->
+{% if messages %}
+<div style="padding:16px 30px 0;">
+    {% for message in messages %}
+    <div style="
+        padding:13px 18px; border-radius:10px; margin-bottom:10px;
+        font-weight:600; font-size:14px;
+        {% if 'success' in message.tags %}background:#D1FAE5; color:#065F46; border-left:4px solid #10B981;
+        {% elif 'error' in message.tags %}background:#FEE2E2; color:#991B1B; border-left:4px solid #EF4444;
+        {% else %}background:#DBEAFE; color:#1E40AF; border-left:4px solid #2563EB;{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
     {% block content %}{% endblock %}
 
 {% if user.is_authenticated %}

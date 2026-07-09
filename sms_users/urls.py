@@ -77,4 +77,14 @@ path(
 ),
 path('report/', views.report_dashboard, name='report_dashboard'),
 path("teacher-profile/", views.teacher_profile, name="teacher_profile"),
+
+# ------ STUDENT ACCOUNT MANAGEMENT ------
+path('students/<int:student_id>/create-account/', views.create_student_account, name='create_student_account'),
+path('students/<int:student_id>/reset-password/', views.reset_student_password, name='reset_student_password'),
+path('students/<int:student_id>/toggle-account/', views.toggle_student_account, name='toggle_student_account'),
+
+# ------ TEACHER ACCOUNT MANAGEMENT ------
+path('teachers/<int:teacher_id>/create-account/', views.create_teacher_account, name='create_teacher_account'),
+path('teachers/<int:teacher_id>/reset-password/', views.reset_teacher_password, name='reset_teacher_password'),
+path('teachers/<int:teacher_id>/toggle-account/', views.toggle_teacher_account, name='toggle_teacher_account'),
 ]

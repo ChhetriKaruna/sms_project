@@ -9,140 +9,118 @@
     <!-- Header -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; flex-wrap:wrap; gap:15px;">
         <div>
-            <h1 style="margin:0; font-size:34px; color:#1E293B;">
-                All Teachers
-            </h1>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">All Teachers</h1>
             <p style="margin-top:8px; color:#64748B;">
                 Manage teacher records, update information, and maintain the database.
             </p>
         </div>
-
         <a href="{% url 'add_teacher' %}"
-           style="
-            background:linear-gradient(135deg,#10B981,#34D399);
-            color:white;
-            text-decoration:none;
-            padding:12px 22px;
-            border-radius:12px;
-            font-weight:600;
-            box-shadow:0 8px 20px rgba(16,185,129,.25);
-            transition:.3s;"
+           style="background:linear-gradient(135deg,#10B981,#34D399); color:white; text-decoration:none;
+                  padding:12px 22px; border-radius:12px; font-weight:600;
+                  box-shadow:0 8px 20px rgba(16,185,129,.25); transition:.3s;"
            onmouseover="this.style.transform='translateY(-2px)'"
            onmouseout="this.style.transform='translateY(0)'">
-
             + Add Teacher
-
         </a>
     </div>
 
     <!-- Table -->
-    <div style="
-        background:white;
-        border-radius:18px;
-        overflow:hidden;
-        box-shadow:0 12px 30px rgba(0,0,0,.08);
-    ">
-
+    <div style="background:white; border-radius:18px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.08);">
         <table style="width:100%; border-collapse:collapse;">
 
             <thead style="background:linear-gradient(135deg,#10B981,#14B8A6); color:white;">
-
                 <tr>
-                    <th style="padding:18px; text-align:center;">ID</th>
-                    <th style="padding:18px; text-align:center;">Teacher Name</th>
-                    <th style="padding:18px; text-align:center;">Gender</th>
-                    <th style="padding:18px; text-align:center;">Email</th>
-                    <th style="padding:18px; text-align:center;">Phone</th>
-                    <th style="padding:18px; text-align:center;">Address</th>
-                    <th style="padding:18px; text-align:center;">Actions</th>
+                    <th style="padding:16px 14px; text-align:center;">ID</th>
+                    <th style="padding:16px 14px; text-align:left;">Teacher Name</th>
+                    <th style="padding:16px 14px; text-align:center;">Gender</th>
+                    <th style="padding:16px 14px; text-align:left;">Email</th>
+                    <th style="padding:16px 14px; text-align:center;">Phone</th>
+                    <th style="padding:16px 14px; text-align:left;">Address</th>
+                    <th style="padding:16px 14px; text-align:center;">Account Status</th>
+                    <th style="padding:16px 14px; text-align:center;">Actions</th>
                 </tr>
-
             </thead>
 
             <tbody>
+            {% for teacher in teachers %}
+            <tr style="border-bottom:1px solid #E2E8F0; transition:.2s;"
+                onmouseover="this.style.background='#F8FAFC'"
+                onmouseout="this.style.background='white'">
 
-                {% for teacher in teachers %}
+                <td style="padding:14px; text-align:center; color:#64748B;">{{ teacher.teacher_id }}</td>
+                <td style="padding:14px; font-weight:600; color:#1E293B;">{{ teacher.teacher_name }}</td>
+                <td style="padding:14px; text-align:center;">{{ teacher.get_gender_display }}</td>
+                <td style="padding:14px; color:#475569; font-size:14px;">{{ teacher.email }}</td>
+                <td style="padding:14px; text-align:center;">{{ teacher.phone }}</td>
+                <td style="padding:14px; color:#475569;">{{ teacher.address }}</td>
 
-                <tr style="border-bottom:1px solid #E2E8F0; transition:.2s;"
-                    onmouseover="this.style.background='#F8FAFC'"
-                    onmouseout="this.style.background='white'">
-
-                    <td style="padding:16px; text-align:center;">
-                        {{ teacher.teacher_id }}
-                    </td>
-
-                    <td style="padding:16px; font-weight:600; color:#1E293B;">
-                        {{ teacher.teacher_name }}
-                    </td>
-
-                    <td style="padding:16px; text-align:center;">
-                        {{ teacher.get_gender_display }}
-                    </td>
-
-                    <td style="padding:16px;">
-                        {{ teacher.email }}
-                    </td>
-
-                    <td style="padding:16px;">
-                        {{ teacher.phone }}
-                    </td>
-
-                    <td style="padding:16px;">
-                        {{ teacher.address }}
-                    </td>
-
-                    <td style="padding:16px; text-align:center;">
-
-                        <a href="{% url 'edit_teacher' teacher.teacher_id %}"
-                           style="
-                            text-decoration:none;
-                            color:#2563EB;
-                            font-weight:600;
-                            margin-right:15px;">
-
-                            ✏️ Edit
-
+                <!-- ACCOUNT STATUS -->
+                <td style="padding:14px; text-align:center; min-width:175px;">
+                    {% if teacher.user is None %}
+                        <span style="color:#EF4444; font-weight:700; font-size:13px;">❌ No Account</span><br>
+                        <a href="{% url 'create_teacher_account' teacher.teacher_id %}"
+                           style="display:inline-block; margin-top:7px; padding:6px 14px; border-radius:8px;
+                                  background:#10B981; color:white; text-decoration:none; font-size:12px; font-weight:600;">
+                            🔑 Create Login Account
                         </a>
 
-                        <a href="{% url 'delete_teacher' teacher.teacher_id %}"
-                           style="
-                            text-decoration:none;
-                            color:#EF4444;
-                            font-weight:600;">
+                    {% elif teacher.user.is_active %}
+                        <span style="color:#10B981; font-weight:700; font-size:13px;">✔ Active</span>
+                        <div style="margin-top:7px; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                            <a href="{% url 'reset_teacher_password' teacher.teacher_id %}"
+                               style="display:inline-block; padding:5px 0; border-radius:7px; background:#F59E0B;
+                                      color:white; text-decoration:none; font-size:12px; font-weight:600; width:142px; text-align:center;">
+                                🔑 Reset Password
+                            </a>
+                            <form method="POST" action="{% url 'toggle_teacher_account' teacher.teacher_id %}" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="padding:5px 0; border:none; border-radius:7px; background:#EF4444;
+                                           color:white; font-size:12px; font-weight:600; cursor:pointer; width:142px;">
+                                    🚫 Disable Account
+                                </button>
+                            </form>
+                        </div>
 
-                            🗑 Delete
+                    {% else %}
+                        <span style="color:#9CA3AF; font-weight:700; font-size:13px;">🚫 Disabled</span>
+                        <div style="margin-top:7px; display:flex; flex-direction:column; align-items:center; gap:5px;">
+                            <form method="POST" action="{% url 'toggle_teacher_account' teacher.teacher_id %}" style="margin:0;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="padding:5px 0; border:none; border-radius:7px; background:#10B981;
+                                           color:white; font-size:12px; font-weight:600; cursor:pointer; width:142px;">
+                                    ✅ Enable Account
+                                </button>
+                            </form>
+                            <a href="{% url 'reset_teacher_password' teacher.teacher_id %}"
+                               style="display:inline-block; padding:5px 0; border-radius:7px; background:#F59E0B;
+                                      color:white; text-decoration:none; font-size:12px; font-weight:600; width:142px; text-align:center;">
+                                🔑 Reset Password
+                            </a>
+                        </div>
+                    {% endif %}
+                </td>
 
-                        </a>
-                        <a href="{% url 'qualification_list' teacher.teacher_id %}"
-                           style="
-                            text-decoration:none;
-                            color:#10B981;
-                            font-weight:600;">
+                <!-- ACTIONS -->
+                <td style="padding:14px; text-align:center; white-space:nowrap;">
+                    <a href="{% url 'edit_teacher' teacher.teacher_id %}"
+                       style="text-decoration:none; color:#2563EB; font-weight:600; margin-right:10px;">✏️ Edit</a>
+                    <a href="{% url 'delete_teacher' teacher.teacher_id %}"
+                       style="text-decoration:none; color:#EF4444; font-weight:600; margin-right:10px;">🗑 Delete</a>
+                    <a href="{% url 'qualification_list' teacher.teacher_id %}"
+                       style="text-decoration:none; color:#10B981; font-weight:600;">🎓 Qualifications</a>
+                </td>
 
-                            🎓 Qualifications
-
-                        </a>
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="7"
-                        style="padding:35px; text-align:center; color:#64748B;">
-
-                        No teachers found.
-
-                    </td>
-                </tr>
-
-                {% endfor %}
-
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="padding:35px; text-align:center; color:#64748B;">No teachers found.</td>
+            </tr>
+            {% endfor %}
             </tbody>
 
         </table>
-
     </div>
 
 </section>
