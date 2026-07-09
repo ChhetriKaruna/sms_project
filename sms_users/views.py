@@ -7,11 +7,27 @@ from django.db.models import Count
 
 # HOME PAGE
 def home(request):
-    return HttpResponse("Home Page")
+    context = {
+        'total_students': Student.objects.count(),
+        'total_teachers': Teacher.objects.count(),
+        'total_courses': Course.objects.count(),
+        'total_programs': Program.objects.count(),
+    }
+    return render(request, 'sms_users/home.html', context)
 
 
 # LOGIN VIEW
 def login_view(request):
+
+    # Already logged in — send to their dashboard
+    if request.user.is_authenticated:
+        groups = request.user.groups.values_list('name', flat=True)
+        if 'Admin' in groups:
+            return redirect('admin_dashboard')
+        elif 'Teacher' in groups:
+            return redirect('teacher_dashboard')
+        elif 'Student' in groups:
+            return redirect('student_dashboard')
 
     if request.method == "POST":
 
@@ -62,6 +78,12 @@ def logout_view(request):
     return redirect('login')
 
 
+# SESSION LOGOUT (called automatically when browser was closed without logout)
+def session_logout(request):
+    logout(request)
+    return redirect('home')
+
+
 # ADMIN DASHBOARD
 @login_required
 def admin_dashboard(request):
@@ -94,6 +116,7 @@ def student_dashboard(request):
 
     return render(request, 'sms_users/student_dashboard.html')
 
+@login_required
 def add_student(request):
     programs = Program.objects.all()
     semesters = Semester.objects.all()
@@ -123,11 +146,13 @@ def add_student(request):
     return render (request, 'sms_users/add_student.html', {'programs': programs, 'semesters': semesters})
 
 
+@login_required
 def student_list(request):
     students = Student.objects.all()
     return render(request, 'sms_users/student_list.html', {'students': students})
 
 
+@login_required
 def edit_student(request, student_id):
     student = Student.objects.get(student_id=student_id)
     programs = Program.objects.all()
@@ -149,6 +174,7 @@ def edit_student(request, student_id):
 
 
 
+@login_required
 def delete_student(request, student_id):
     student = Student.objects.get(student_id=student_id)
     
@@ -158,6 +184,7 @@ def delete_student(request, student_id):
     
     return render(request, 'sms_users/delete_student.html', {'student': student})
 
+@login_required
 def teacher_list(request):
     teachers = Teacher.objects.all()
     return render(
@@ -165,6 +192,7 @@ def teacher_list(request):
         'sms_users/teacher_list.html',
         {'teachers': teachers}
     )
+@login_required
 def add_teacher(request):
 
     if request.method == 'POST':
@@ -189,6 +217,7 @@ def add_teacher(request):
 
     return render(request, 'sms_users/add_teacher.html')
 
+@login_required
 def edit_teacher(request, teacher_id):
     teacher = Teacher.objects.get(teacher_id=teacher_id)
 
@@ -206,6 +235,7 @@ def edit_teacher(request, teacher_id):
 
     return render(request,'sms_users/edit_teacher.html',{'teacher': teacher})
 
+@login_required
 def delete_teacher(request, teacher_id):
     teacher = Teacher.objects.get(teacher_id=teacher_id)
 
@@ -218,6 +248,7 @@ def delete_teacher(request, teacher_id):
         'sms_users/delete_teacher.html',
         {'teacher': teacher}
     )
+@login_required
 def qualification_list(request, teacher_id):
     teacher = Teacher.objects.get(teacher_id=teacher_id)
     qualifications = Qualification.objects.filter(teacher=teacher)
@@ -230,6 +261,7 @@ def qualification_list(request, teacher_id):
             'qualifications': qualifications,
         }
     )
+@login_required
 def add_qualification(request, teacher_id):
     teacher = Teacher.objects.get(teacher_id=teacher_id)
 
@@ -253,6 +285,7 @@ def add_qualification(request, teacher_id):
             'teacher': teacher
         }
     )
+@login_required
 def edit_qualification(request, qualification_id):
 
     qualification = Qualification.objects.get(
@@ -281,6 +314,7 @@ def edit_qualification(request, qualification_id):
             'qualification': qualification
         }
     )
+@login_required
 def delete_qualification(request, qualification_id):
 
     qualification = Qualification.objects.get(
@@ -301,6 +335,7 @@ def delete_qualification(request, qualification_id):
         }
     )
 
+@login_required
 def report_dashboard(request):
 
     # 👨‍🏫 Teachers

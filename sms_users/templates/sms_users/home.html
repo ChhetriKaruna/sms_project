@@ -1,0 +1,271 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System</title>
+    <link rel="stylesheet" href="{% static 'sms_users/style.css' %}">
+    <style>
+        /* Landing page public navbar overrides */
+        .landing-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 18px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            z-index: 1000;
+        }
+        .landing-nav .logo {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #2563EB, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .landing-nav ul {
+            display: flex;
+            gap: 35px;
+            list-style: none;
+        }
+        .landing-nav ul li a {
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #334155;
+            transition: .3s;
+        }
+        .landing-nav ul li a:hover { color: #2563EB; }
+        .nav-login-btn {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #2563EB, #06B6D4);
+            color: white !important;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .nav-login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37,99,235,.3);
+        }
+
+        /* Role cards inside hero */
+        .role-login-box h2 { color: white; font-size: 24px; margin-bottom: 8px; }
+        .role-login-box p  { color: rgba(255,255,255,.85); margin-bottom: 0; font-size: 16px; }
+        .role-card .role-icon { font-size: 40px; margin-bottom: 14px; }
+        .role-card p { font-size: 13px; color: #64748B; margin: 8px 0 18px; }
+
+        /* Features icon */
+        .card .card-icon { font-size: 42px; margin-bottom: 16px; }
+        .card p { color: #64748B; line-height: 1.7; }
+
+        /* Stats label */
+        .stats div p { font-size: 16px; opacity: .9; }
+
+        /* Section headers */
+        .section-sub {
+            font-size: 18px;
+            color: #64748B;
+            margin-top: -40px;
+            margin-bottom: 55px;
+        }
+
+        /* About list */
+        .about-list {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 45px;
+        }
+        .about-item {
+            background: #F4F8FF;
+            border-radius: 18px;
+            padding: 28px 36px;
+            width: 220px;
+            font-weight: 600;
+            color: #2563EB;
+            font-size: 15px;
+        }
+        .about-item span { display: block; font-size: 30px; margin-bottom: 10px; }
+
+        /* Footer links */
+        footer a { color: #94A3B8; text-decoration: none; margin: 0 12px; font-size: 14px; }
+        footer a:hover { color: white; }
+        .footer-brand { font-size: 20px; font-weight: 700; margin-bottom: 10px;
+            background: linear-gradient(45deg,#2563EB,#06B6D4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .footer-copy { margin-top: 14px; font-size: 13px; color: #475569; }
+    </style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="landing-nav">
+    <div class="logo">📚 SMS</div>
+    <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="{% url 'login' %}" class="nav-login-btn">Login</a></li>
+    </ul>
+</nav>
+
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+    <h1>Student Management<br>System</h1>
+    <p>A centralised platform for managing students, teachers, courses, attendance, and academic performance — all in one place.</p>
+    <a href="{% url 'login' %}" class="btn" style="text-decoration:none;">Get Started &rarr;</a>
+
+    <!-- Role Cards -->
+    <div class="role-login-box">
+        <h2>Choose Your Role to Login</h2>
+        <p>Each portal is tailored to your responsibilities within the institution.</p>
+        <div class="role-cards">
+
+            <div class="role-card">
+                <div class="role-icon">🛡️</div>
+                <h3>Admin</h3>
+                <p>Manage students, teachers, programs and generate institution-wide reports.</p>
+                <a href="{% url 'login' %}" class="role-btn" style="text-decoration:none;display:inline-block;padding:12px 28px;border-radius:40px;">Login as Admin</a>
+            </div>
+
+            <div class="role-card">
+                <div class="role-icon">👨‍🏫</div>
+                <h3>Teacher</h3>
+                <p>View assigned courses, manage attendance records and submit student marks.</p>
+                <a href="{% url 'login' %}" class="role-btn" style="text-decoration:none;display:inline-block;padding:12px 28px;border-radius:40px;">Login as Teacher</a>
+            </div>
+
+            <div class="role-card">
+                <div class="role-icon">🎓</div>
+                <h3>Student</h3>
+                <p>Check enrolled courses, attendance status and academic marks at any time.</p>
+                <a href="{% url 'login' %}" class="role-btn" style="text-decoration:none;display:inline-block;padding:12px 28px;border-radius:40px;">Login as Student</a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ===== FEATURES ===== -->
+<section class="features" id="features">
+    <h2>Everything You Need</h2>
+    <p class="section-sub">Powerful tools designed for modern educational institutions.</p>
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-icon">🎓</div>
+            <h3>Student Management</h3>
+            <p>Enroll students into programs and semesters, track personal details, and maintain complete academic records from a single dashboard.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">👨‍🏫</div>
+            <h3>Teacher Portal</h3>
+            <p>Manage teacher profiles, qualifications, and course assignments. Teachers get dedicated dashboards to record attendance and marks.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📚</div>
+            <h3>Course Management</h3>
+            <p>Organise programs, semesters, and courses in a structured hierarchy. Assign teachers to courses with ease.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📋</div>
+            <h3>Attendance Tracking</h3>
+            <p>Record and monitor attendance per course and semester. Students can instantly see their attendance status from their portal.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📝</div>
+            <h3>Marks & Grading</h3>
+            <p>Teachers submit internal and final marks. Students view their grades directly, keeping everyone informed and aligned.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>Reports & Analytics</h3>
+            <p>Admins access comprehensive reports on enrollment, attendance rates, and academic performance across the institution.</p>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ===== STATS ===== -->
+<section class="stats">
+    <div>
+        <h1>{{ total_students }}</h1>
+        <p>Students Enrolled</p>
+    </div>
+    <div>
+        <h1>{{ total_teachers }}</h1>
+        <p>Teachers On-board</p>
+    </div>
+    <div>
+        <h1>{{ total_courses }}</h1>
+        <p>Courses Available</p>
+    </div>
+    <div>
+        <h1>{{ total_programs }}</h1>
+        <p>Academic Programs</p>
+    </div>
+</section>
+
+
+<!-- ===== ABOUT ===== -->
+<section class="about" id="about">
+    <h2>About This System</h2>
+    <p>
+        The Student Management System (SMS) is a full-featured web application built with Django,
+        designed to digitise and streamline the administrative operations of educational institutions.
+        It offers role-based access for Admins, Teachers, and Students, ensuring each user sees only
+        what is relevant to them. From enrollment and course assignment to attendance and grading,
+        every academic workflow is covered.
+    </p>
+    <div class="about-list">
+        <div class="about-item"><span>🔒</span>Role-Based Access</div>
+        <div class="about-item"><span>⚡</span>Fast &amp; Responsive</div>
+        <div class="about-item"><span>📱</span>Modern UI</div>
+        <div class="about-item"><span>🗄️</span>Secure Data</div>
+        <div class="about-item"><span>📈</span>Detailed Reports</div>
+    </div>
+</section>
+
+
+<!-- ===== FOOTER ===== -->
+<footer>
+    <div class="footer-brand">📚 Student Management System</div>
+    <div>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="{% url 'login' %}">Login</a>
+    </div>
+    <p class="footer-copy">&copy; 2025 Student Management System. All rights reserved.</p>
+</footer>
+
+<script>
+    // If Django session still exists (browser restored it) but sessionStorage was cleared
+    // (meaning the browser was genuinely closed), silently destroy the Django session.
+    {% if user.is_authenticated %}
+    if (!sessionStorage.getItem('sms_active')) {
+        window.location.href = "{% url 'session_logout' %}";
+    }
+    {% endif %}
+</script>
+
+</body>
+</html>
