@@ -1,10 +1,10 @@
-{% extends 'sms_users/base.html' %}
+﻿{% extends 'sms_users/base.html' %}
 
 {% block title %}Teacher Dashboard{% endblock %}
 
 {% block content %}
 
-<section style="padding:120px 60px; background:#F8FAFC; min-height:100vh;">
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
 
     <div style="margin-bottom:40px;">
         <h1 style="font-size:36px; color:#1E293B;">Teacher Dashboard</h1>
@@ -39,7 +39,7 @@
         </a>
 
         <!-- Attendance -->
-        <a href="#"
+        <a href="{% url 'teacher_attendance' %}"
            style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
            box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #F59E0B;">
 
@@ -50,7 +50,7 @@
         </a>
 
         <!-- Marks -->
-        <a href="#"
+        <a href="{% url 'teacher_marks' %}"
            style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
            box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #EF4444;">
 

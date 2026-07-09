@@ -7,6 +7,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
 
     path('logout/', views.logout_view, name='logout'),
+    path('session-logout/', views.session_logout, name='session_logout'),
     path('', views.home, name='home'),
     path(
         'admin-dashboard/',
@@ -75,6 +76,19 @@ path(
     name='delete_qualification'
 ),
 path('report/', views.report_dashboard, name='report_dashboard'),
+path('courses/', views.course_list, name='course_list'),
+path('courses/add/', views.add_course, name='add_course'),
+path('courses/edit/<int:course_id>/', views.edit_course, name='edit_course'),
+path('courses/delete/<int:course_id>/', views.delete_course, name='delete_course'),
+path('enrollments/', views.enrollment_list, name='enrollment_list'),
+path('enrollments/add/', views.add_enrollment, name='add_enrollment'),
+path('enrollments/delete/<int:enrollment_id>/', views.delete_enrollment, name='delete_enrollment'),
 path("teacher-profile/", views.teacher_profile, name="teacher_profile"),
-path("teacher-courses/",views.teacher_courses,name="teacher_courses",),
+path("teacher-courses/", views.teacher_courses, name="teacher_courses"),
+path("teacher-courses/<int:assignment_id>/", views.teacher_course_detail, name="teacher_course_detail"),
+path("teacher-attendance/", views.teacher_attendance, name="teacher_attendance"),
+path("teacher-marks/", views.teacher_marks, name="teacher_marks"),
+path('assignments/', views.teacher_assignment_list, name='teacher_assignment_list'),
+path('assignments/add/', views.add_teacher_assignment, name='add_teacher_assignment'),
+path('assignments/delete/<int:assignment_id>/', views.delete_teacher_assignment, name='delete_teacher_assignment'),
 ]

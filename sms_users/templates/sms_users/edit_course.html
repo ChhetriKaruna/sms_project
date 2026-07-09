@@ -1,0 +1,52 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Edit Course{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <div style="max-width:720px; margin:0 auto; background:white; padding:30px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <h1 style="margin-bottom:20px; color:#1E293B;">Edit Course</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="margin-bottom:18px; padding:14px 18px; border-radius:12px; background:#E0F2FE; color:#0C4A6E;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div style="display:grid; gap:18px;">
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Course Code</label>
+                    {{ form.course_code }}
+                </div>
+
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Course Name</label>
+                    {{ form.course_name }}
+                </div>
+
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Program</label>
+                    {{ form.program }}
+                </div>
+
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Semester</label>
+                    {{ form.semester }}
+                </div>
+
+                <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-top:8px;">
+                    <button type="submit" style="background:#2563EB; color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:700; cursor:pointer;">Update Course</button>
+                    <a href="{% url 'course_list' %}" style="color:#64748B; text-decoration:none;">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

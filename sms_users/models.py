@@ -94,6 +94,17 @@ class TeacherAssignment(models.Model):
     teacher = models.ForeignKey(Teacher, on_delete=models.CASCADE)
     course = models.ForeignKey(Course, on_delete=models.CASCADE)
 
+    assigned_date = models.DateField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['teacher', 'course'],
+                name='unique_teacher_course_assignment'
+            )
+        ]
+
     def __str__(self):
         return f"{self.assign_id} - {self.teacher.teacher_name} - {self.course.course_name}"
 

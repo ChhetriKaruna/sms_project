@@ -1,0 +1,78 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Teacher Attendance{% endblock %}
+
+{% block content %}
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <h1 style="color:#1E293B; margin-bottom:20px;">📅 Attendance</h1>
+    <p style="color:#64748B; margin-bottom:30px;">Mark attendance for your assigned courses.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div style="margin-bottom:15px; padding:12px 16px; border-radius:10px; background:#ECFDF5; color:#065F46;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get" style="background:white; padding:20px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:25px;">
+        <label for="course" style="font-weight:bold; display:block; margin-bottom:8px;">Select Course</label>
+        <select id="course" name="course" style="padding:10px; border:1px solid #CBD5E1; border-radius:8px; width:100%; max-width:320px;" onchange="this.form.submit()">
+            {% for assignment in assignments %}
+                <option value="{{ assignment.course_id }}" {% if selected_course and selected_course.course_id == assignment.course_id %}selected{% endif %}>{{ assignment.course.course_code }} - {{ assignment.course.course_name }}</option>
+            {% empty %}
+                <option value="">No assigned courses</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if assignments %}
+    <form method="post" style="background:white; padding:20px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+        {% csrf_token %}
+        <input type="hidden" name="course" value="{{ selected_course.course_id }}">
+        <div style="margin-bottom:20px;">
+            <label for="attendance_date" style="font-weight:bold; display:block; margin-bottom:8px;">Date</label>
+            <input type="date" id="attendance_date" name="attendance_date" value="{{ selected_date }}" style="padding:10px; border:1px solid #CBD5E1; border-radius:8px;">
+        </div>
+
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#E2E8F0;">
+                    <th style="padding:12px; text-align:left;">Student</th>
+                    <th style="padding:12px; text-align:left;">Status</th>
+                    <th style="padding:12px; text-align:left;">Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in attendance_rows %}
+                    <tr style="border-bottom:1px solid #E2E8F0;">
+                        <td style="padding:12px;">{{ row.enrollment.student.student_name }}</td>
+                        <td style="padding:12px;">
+                            <select name="status_{{ row.enrollment.enroll_id }}" style="padding:8px; border:1px solid #CBD5E1; border-radius:8px;">
+                                <option value="" {% if not row.status %}selected{% endif %}>--</option>
+                                <option value="P" {% if row.status == 'P' %}selected{% endif %}>Present</option>
+                                <option value="A" {% if row.status == 'A' %}selected{% endif %}>Absent</option>
+                                <option value="L" {% if row.status == 'L' %}selected{% endif %}>Leave</option>
+                                <option value="LT" {% if row.status == 'LT' %}selected{% endif %}>Late</option>
+                            </select>
+                        </td>
+                        <td style="padding:12px;">
+                            <input type="text" name="remarks_{{ row.enrollment.enroll_id }}" value="{{ row.remarks }}" style="padding:8px; border:1px solid #CBD5E1; border-radius:8px; width:100%;">
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" style="padding:16px; color:#64748B;">No students enrolled in this course yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <button type="submit" style="margin-top:20px; padding:10px 16px; border:none; border-radius:10px; background:#2563EB; color:white; cursor:pointer;">Save Attendance</button>
+    </form>
+    {% else %}
+    <div style="background:white; padding:30px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+        <h3>No assigned courses</h3>
+        <p>You do not have any active course assignments yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

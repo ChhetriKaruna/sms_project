@@ -1,0 +1,43 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Enroll Student{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <div style="max-width:700px; margin:0 auto; background:white; padding:30px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <h1 style="margin-bottom:20px; color:#1E293B;">Enroll Student</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div style="margin-bottom:18px; padding:14px 18px; border-radius:12px; background:#FEF3C7; color:#92400E;">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div style="display:grid; gap:18px;">
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Student</label>
+                    {{ form.student }}
+                </div>
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Course</label>
+                    {{ form.course }}
+                </div>
+                <div>
+                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Enroll Date</label>
+                    {{ form.enroll_date }}
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+                    <button type="submit" style="background:#F59E0B; color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:700; cursor:pointer;">Enroll Student</button>
+                    <a href="{% url 'enrollment_list' %}" style="color:#64748B; text-decoration:none;">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+{% endblock %}

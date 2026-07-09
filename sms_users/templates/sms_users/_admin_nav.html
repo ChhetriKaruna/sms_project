@@ -1,0 +1,244 @@
+<div style="
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#ffffff;
+    border-radius:14px;
+    padding:10px 18px;
+    margin-bottom:28px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.07);
+    flex-wrap:wrap;
+">
+    <button onclick="history.back()" style="
+        background:#F1F5F9;
+        border:none;
+        border-radius:8px;
+        padding:8px 16px;
+        font-size:14px;
+        font-weight:600;
+        color:#475569;
+        cursor:pointer;
+        margin-right:6px;
+    " onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">
+        ← Back
+    </button>
+
+    <a href="{% url 'student_list' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'students' %}
+        color:#ffffff; background:#2563EB;
+        {% else %}
+        color:#2563EB; background:#EFF6FF;
+        {% endif %}
+    ">🎓 Students</a>
+
+    <a href="{% url 'teacher_list' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'teachers' %}
+        color:#ffffff; background:#10B981;
+        {% else %}
+        color:#10B981; background:#ECFDF5;
+        {% endif %}
+    ">👨‍🏫 Teachers</a>
+
+    <a href="{% url 'report_dashboard' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'reports' %}
+        color:#ffffff; background:#F59E0B;
+        {% else %}
+        color:#F59E0B; background:#FFFBEB;
+        {% endif %}
+    ">📊 Reports</a>
+</div>
+
+
+    <!-- Back Button -->
+    <button onclick="history.back()" style="
+        display:flex;
+        align-items:center;
+        gap:6px;
+        background:rgba(255,255,255,0.07);
+        border:1px solid rgba(255,255,255,0.12);
+        border-radius:10px;
+        padding:8px 16px;
+        font-size:13px;
+        font-weight:600;
+        color:#94A3B8;
+        cursor:pointer;
+        letter-spacing:0.3px;
+        margin-right:8px;
+        transition:all .2s;
+    "
+    onmouseover="this.style.background='rgba(255,255,255,0.13)';this.style.color='#F1F5F9'"
+    onmouseout="this.style.background='rgba(255,255,255,0.07)';this.style.color='#94A3B8'">
+        &#8592; Back
+    </button>
+
+    <!-- Divider -->
+    <div style="width:1px;height:28px;background:rgba(255,255,255,0.1);margin:0 6px;"></div>
+
+    <!-- Students -->
+    <a href="{% url 'student_list' %}" style="
+        text-decoration:none;
+        display:flex;
+        align-items:center;
+        gap:7px;
+        padding:8px 18px;
+        border-radius:10px;
+        font-size:13px;
+        font-weight:600;
+        letter-spacing:0.2px;
+        transition:all .2s;
+        {% if active == 'students' %}
+        background:linear-gradient(135deg,#2563EB,#3B82F6);
+        color:#ffffff;
+        box-shadow:0 4px 14px rgba(37,99,235,0.45);
+        {% else %}
+        background:rgba(37,99,235,0.1);
+        color:#93C5FD;
+        {% endif %}
+    "
+    {% if active != 'students' %}
+    onmouseover="this.style.background='rgba(37,99,235,0.2)'"
+    onmouseout="this.style.background='rgba(37,99,235,0.1)'"
+    {% endif %}>
+        <span style="font-size:15px;">&#127891;</span> Students
+        {% if active == 'students' %}<span style="background:rgba(255,255,255,0.25);font-size:11px;padding:1px 7px;border-radius:20px;margin-left:4px;">&#10003;</span>{% endif %}
+    </a>
+
+    <!-- Teachers -->
+    <a href="{% url 'teacher_list' %}" style="
+        text-decoration:none;
+        display:flex;
+        align-items:center;
+        gap:7px;
+        padding:8px 18px;
+        border-radius:10px;
+        font-size:13px;
+        font-weight:600;
+        letter-spacing:0.2px;
+        transition:all .2s;
+        {% if active == 'teachers' %}
+        background:linear-gradient(135deg,#10B981,#34D399);
+        color:#ffffff;
+        box-shadow:0 4px 14px rgba(16,185,129,0.45);
+        {% else %}
+        background:rgba(16,185,129,0.1);
+        color:#6EE7B7;
+        {% endif %}
+    "
+    {% if active != 'teachers' %}
+    onmouseover="this.style.background='rgba(16,185,129,0.2)'"
+    onmouseout="this.style.background='rgba(16,185,129,0.1)'"
+    {% endif %}>
+        <span style="font-size:15px;">&#128104;&#8205;&#127979;</span> Teachers
+        {% if active == 'teachers' %}<span style="background:rgba(255,255,255,0.25);font-size:11px;padding:1px 7px;border-radius:20px;margin-left:4px;">&#10003;</span>{% endif %}
+    </a>
+
+    <!-- Reports -->
+    <a href="{% url 'report_dashboard' %}" style="
+        text-decoration:none;
+        display:flex;
+        align-items:center;
+        gap:7px;
+        padding:8px 18px;
+        border-radius:10px;
+        font-size:13px;
+        font-weight:600;
+        letter-spacing:0.2px;
+        transition:all .2s;
+        {% if active == 'reports' %}
+        background:linear-gradient(135deg,#F59E0B,#FBBF24);
+        color:#ffffff;
+        box-shadow:0 4px 14px rgba(245,158,11,0.45);
+        {% else %}
+        background:rgba(245,158,11,0.1);
+        color:#FCD34D;
+        {% endif %}
+    "
+    {% if active != 'reports' %}
+    onmouseover="this.style.background='rgba(245,158,11,0.2)'"
+    onmouseout="this.style.background='rgba(245,158,11,0.1)'"
+    {% endif %}>
+        <span style="font-size:15px;">&#128202;</span> Reports
+        {% if active == 'reports' %}<span style="background:rgba(255,255,255,0.25);font-size:11px;padding:1px 7px;border-radius:20px;margin-left:4px;">&#10003;</span>{% endif %}
+    </a>
+
+    <!-- Page Title (right side) -->
+    <div style="margin-left:auto;">
+        <span style="
+            font-size:12px;
+            color:#475569;
+            font-weight:500;
+            letter-spacing:0.5px;
+            text-transform:uppercase;
+        ">Admin Panel</span>
+    </div>
+
+</div>
+
+    <button onclick="history.back()" style="
+        background:#F1F5F9;
+        border:none;
+        border-radius:8px;
+        padding:8px 16px;
+        font-size:14px;
+        font-weight:600;
+        color:#475569;
+        cursor:pointer;
+        margin-right:6px;
+    " onmouseover="this.style.background='#E2E8F0'" onmouseout="this.style.background='#F1F5F9'">
+        ← Back
+    </button>
+
+    <a href="{% url 'student_list' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'students' %}
+        color:#ffffff; background:#2563EB;
+        {% else %}
+        color:#2563EB; background:#EFF6FF;
+        {% endif %}
+    ">🎓 Students</a>
+
+    <a href="{% url 'teacher_list' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'teachers' %}
+        color:#ffffff; background:#10B981;
+        {% else %}
+        color:#10B981; background:#ECFDF5;
+        {% endif %}
+    ">👨‍🏫 Teachers</a>
+
+    <a href="{% url 'report_dashboard' %}" style="
+        text-decoration:none;
+        padding:8px 20px;
+        border-radius:8px;
+        font-size:14px;
+        font-weight:600;
+        {% if active == 'reports' %}
+        color:#ffffff; background:#F59E0B;
+        {% else %}
+        color:#F59E0B; background:#FFFBEB;
+        {% endif %}
+    ">📊 Reports</a>
+</div>
