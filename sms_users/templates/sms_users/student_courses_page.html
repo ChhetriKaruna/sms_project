@@ -1,0 +1,30 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}My Courses{% endblock %}
+
+{% block content %}
+<section style="padding:30px 40px;">
+    <h1>My Courses</h1>
+    <p>All courses you are currently enrolled in.</p>
+
+    <div style="margin-top: 30px;">
+        {% if enrollments %}
+            <div style="display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+                {% for enrollment in enrollments %}
+                    <div class="card">
+                        <h3 style="margin-bottom:8px;">{{ enrollment.course.course_code }}</h3>
+                        <p style="font-size:15px; font-weight:500; margin-bottom:12px;">{{ enrollment.course.course_name }}</p>
+                        <hr style="border:none; border-top:1px solid #eee; margin-bottom:12px;">
+                        <p><strong>Program:</strong> {{ enrollment.course.program.program_name }}</p>
+                        <p><strong>Semester:</strong> {{ enrollment.course.semester.semester_no }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card">
+                <p>You are not enrolled in any courses yet. Please contact the admin.</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -78,17 +78,17 @@
         <a href="{% url 'student_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
             <span>🏠</span> Dashboard
         </a>
-        <a href="{% url 'student_dashboard' %}#attendance" class="sidebar-link">
+        <a href="{% url 'student_profile_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_profile_page' %}active{% endif %}">
+            <span>👤</span> My Details
+        </a>
+        <a href="{% url 'student_courses_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_courses_page' %}active{% endif %}">
+            <span>📚</span> My Courses
+        </a>
+        <a href="{% url 'student_attendance_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_attendance_page' %}active{% endif %}">
             <span>📅</span> Attendance
         </a>
-        <a href="{% url 'student_dashboard' %}#enrolled-courses" class="sidebar-link">
-            <span>📚</span> Enrolled Courses
-        </a>
-        <a href="{% url 'student_dashboard' %}#latest-results" class="sidebar-link">
+        <a href="{% url 'student_marks_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_marks_page' %}active{% endif %}">
             <span>🏅</span> Latest Results
-        </a>
-        <a href="{% url 'student_dashboard' %}#recent-marks" class="sidebar-link">
-            <span>📝</span> Recent Marks
         </a>
     </div>
     {% endif %}

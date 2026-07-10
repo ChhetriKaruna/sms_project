@@ -26,6 +26,10 @@ urlpatterns = [
         views.student_dashboard,
         name='student_dashboard'
     ),
+    path('student/profile/', views.student_profile_page, name='student_profile_page'),
+    path('student/my-courses/', views.student_courses_page, name='student_courses_page'),
+    path('student/attendance/', views.student_attendance_page, name='student_attendance_page'),
+    path('student/marks/', views.student_marks_page, name='student_marks_page'),
     path(
         'students/add/', 
         views.add_student,

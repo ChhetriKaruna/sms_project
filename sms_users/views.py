@@ -566,6 +566,102 @@ def student_dashboard(request):
     return render(request, 'sms_users/student_dashboard.html', context)
 
 @login_required
+def student_profile_page(request):
+    if not request.user.groups.filter(name='Student').exists():
+        return HttpResponse("Access Denied")
+    student = Student.objects.filter(user=request.user).select_related('program', 'semester').first()
+    if student is None:
+        student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
+    return render(request, 'sms_users/student_profile_page.html', {'student': student})
+
+
+@login_required
+def student_courses_page(request):
+    if not request.user.groups.filter(name='Student').exists():
+        return HttpResponse("Access Denied")
+    student = Student.objects.filter(user=request.user).select_related('program', 'semester').first()
+    if student is None:
+        student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
+    enrollments = Enrollment.objects.filter(student=student).select_related('course__program', 'course__semester') if student else []
+    return render(request, 'sms_users/student_courses_page.html', {'student': student, 'enrollments': enrollments})
+
+
+@login_required
+def student_attendance_page(request):
+    if not request.user.groups.filter(name='Student').exists():
+        return HttpResponse("Access Denied")
+    student = Student.objects.filter(user=request.user).select_related('program', 'semester').first()
+    if student is None:
+        student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
+
+    attendance_by_course = []
+    overall_percent = 0
+    overall_display = '0%'
+
+    if student:
+        enrollments = Enrollment.objects.filter(student=student).select_related('course')
+        total_all = 0
+        present_all = 0
+        for enroll in enrollments:
+            records = Attendance.objects.filter(enroll=enroll).order_by('-att_date')
+            total = records.count()
+            present = records.filter(status='P').count()
+            total_all += total
+            present_all += present
+            pct = round((present / total) * 100, 2) if total else 0
+            attendance_by_course.append({
+                'course': enroll.course,
+                'total': total,
+                'present': present,
+                'absent': records.filter(status='A').count(),
+                'late': records.filter(status='LT').count(),
+                'leave': records.filter(status='L').count(),
+                'percent': f"{int(pct)}%" if pct == int(pct) else f"{pct:.2f}%",
+                'records': records,
+            })
+        if total_all:
+            p = round((present_all / total_all) * 100, 2)
+            overall_display = f"{int(p)}%" if p == int(p) else f"{p:.2f}%"
+            overall_percent = p
+
+    return render(request, 'sms_users/student_attendance_page.html', {
+        'student': student,
+        'attendance_by_course': attendance_by_course,
+        'overall_percent': overall_percent,
+        'overall_display': overall_display,
+    })
+
+
+@login_required
+def student_marks_page(request):
+    if not request.user.groups.filter(name='Student').exists():
+        return HttpResponse("Access Denied")
+    student = Student.objects.filter(user=request.user).select_related('program', 'semester').first()
+    if student is None:
+        student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
+
+    marks_by_course = []
+    if student:
+        enrollments = Enrollment.objects.filter(student=student).select_related('course')
+        for enroll in enrollments:
+            marks = Marks.objects.filter(enroll=enroll).order_by('exam_date')
+            if marks.exists():
+                total_obtained = sum(m.marks_obtained for m in marks)
+                total_possible = sum(m.total_marks for m in marks)
+                overall = round((total_obtained / total_possible) * 100, 2) if total_possible else 0
+                marks_by_course.append({
+                    'course': enroll.course,
+                    'marks': marks,
+                    'overall_percent': f"{int(overall)}%" if overall == int(overall) else f"{overall:.2f}%",
+                })
+
+    return render(request, 'sms_users/student_marks_page.html', {
+        'student': student,
+        'marks_by_course': marks_by_course,
+    })
+
+
+@login_required
 def add_student(request):
     programs = Program.objects.all()
     semesters = Semester.objects.all()

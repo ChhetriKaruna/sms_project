@@ -8,22 +8,18 @@
     <p>Track your profile, enrolled courses, attendance, and latest marks here.</p>
 
     <div class="cards" style="margin-top: 30px;">
-        <div class="card" id="attendance">
+        <a href="{% url 'student_attendance_page' %}" class="card" id="attendance" style="text-decoration:none; cursor:pointer;">
             <h3>Attendance</h3>
             <p>{{ attendance_percent_display }} present</p>
-        </div>
-        <div class="card" id="enrolled-courses">
-            <h3>Enrolled Courses</h3>
-            <p>{{ enrollments|length }} course{{ enrollments|length|pluralize }}</p>
-        </div>
-        <div class="card" id="latest-results">
+        </a>
+        <a href="{% url 'student_marks_page' %}" class="card" id="latest-results" style="text-decoration:none; cursor:pointer;">
             <h3>Latest Results</h3>
             <p>{{ recent_marks|length }} recent mark entry{{ recent_marks|length|pluralize }}</p>
-        </div>
+        </a>
     </div>
 
     <div style="margin-top: 30px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
-        <div class="card">
+        <a href="{% url 'student_profile_page' %}" class="card" style="text-decoration:none; cursor:pointer;">
             <h3>My Details</h3>
             {% if student %}
                 <p><strong>Name:</strong> {{ student.student_name }}</p>
@@ -34,9 +30,9 @@
             {% else %}
                 <p>Your student profile is not linked yet.</p>
             {% endif %}
-        </div>
+        </a>
 
-        <div class="card">
+        <a href="{% url 'student_courses_page' %}" class="card" style="text-decoration:none; cursor:pointer;">
             <h3>My Courses</h3>
             {% if enrollments %}
                 <ul>
@@ -47,9 +43,9 @@
             {% else %}
                 <p>No courses enrolled yet.</p>
             {% endif %}
-        </div>
+        </a>
 
-        <div class="card" id="recent-marks">
+        <a href="{% url 'student_marks_page' %}" class="card" id="recent-marks" style="text-decoration:none; cursor:pointer;">
             <h3>Recent Marks</h3>
             {% if recent_marks %}
                 <ul>
@@ -60,7 +56,7 @@
             {% else %}
                 <p>No marks available yet.</p>
             {% endif %}
-        </div>
+        </a>
     </div>
 </section>
 {% endblock %}
