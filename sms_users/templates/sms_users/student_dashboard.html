@@ -8,15 +8,15 @@
     <p>Track your profile, enrolled courses, attendance, and latest marks here.</p>
 
     <div class="cards" style="margin-top: 30px;">
-        <div class="card">
+        <div class="card" id="attendance">
             <h3>Attendance</h3>
             <p>{{ attendance_percent_display }} present</p>
         </div>
-        <div class="card">
+        <div class="card" id="enrolled-courses">
             <h3>Enrolled Courses</h3>
             <p>{{ enrollments|length }} course{{ enrollments|length|pluralize }}</p>
         </div>
-        <div class="card">
+        <div class="card" id="latest-results">
             <h3>Latest Results</h3>
             <p>{{ recent_marks|length }} recent mark entry{{ recent_marks|length|pluralize }}</p>
         </div>
@@ -49,7 +49,7 @@
             {% endif %}
         </div>
 
-        <div class="card">
+        <div class="card" id="recent-marks">
             <h3>Recent Marks</h3>
             {% if recent_marks %}
                 <ul>
