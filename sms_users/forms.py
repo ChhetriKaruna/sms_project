@@ -17,13 +17,29 @@ class CourseForm(forms.ModelForm):
 
 
 class EnrollmentForm(forms.ModelForm):
+    """
+    Validates only 'student' and 'enroll_date'.
+    Course selection is multi-valued (checkboxes) and is validated manually
+    in the view, so it is intentionally excluded from this form.
+    """
     class Meta:
         model = Enrollment
-        fields = ['student', 'course', 'enroll_date']
+        fields = ['student', 'enroll_date']
         widgets = {
-            'student': forms.Select(attrs={'class': 'form-input'}),
-            'course': forms.Select(attrs={'class': 'form-input'}),
-            'enroll_date': forms.DateInput(attrs={'class': 'form-input', 'type': 'date'}),
+            'student': forms.Select(attrs={
+                'id': 'id_student',
+                'style': (
+                    'width:100%;padding:15px;border:1px solid #DCE4F2;'
+                    'border-radius:12px;background:#F8FAFC;font-size:15px;cursor:pointer;'
+                ),
+            }),
+            'enroll_date': forms.DateInput(attrs={
+                'type': 'date',
+                'style': (
+                    'width:100%;padding:15px;border:1px solid #DCE4F2;'
+                    'border-radius:12px;background:#F8FAFC;font-size:15px;'
+                ),
+            }),
         }
 
 

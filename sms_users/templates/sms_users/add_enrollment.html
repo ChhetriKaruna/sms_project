@@ -1,4 +1,4 @@
-{% extends 'sms_users/base.html' %}
+﻿{% extends 'sms_users/base.html' %}
 
 {% block title %}Enroll Student{% endblock %}
 
@@ -8,36 +8,292 @@
     <div style="max-width:700px; margin:0 auto; background:white; padding:30px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
         <h1 style="margin-bottom:20px; color:#1E293B;">Enroll Student</h1>
 
+        {# â”€â”€ Django messages (success / warning / error) â”€â”€ #}
         {% if messages %}
             {% for message in messages %}
-                <div style="margin-bottom:18px; padding:14px 18px; border-radius:12px; background:#FEF3C7; color:#92400E;">
-                    {{ message }}
-                </div>
+                {% if message.tags == 'success' %}
+                    <div style="margin-bottom:14px;padding:14px 18px;border-radius:12px;background:#DCFCE7;color:#166534;">{{ message }}</div>
+                {% elif message.tags == 'warning' %}
+                    <div style="margin-bottom:14px;padding:14px 18px;border-radius:12px;background:#FEF9C3;color:#854D0E;">{{ message }}</div>
+                {% else %}
+                    <div style="margin-bottom:14px;padding:14px 18px;border-radius:12px;background:#FEE2E2;color:#991B1B;">{{ message }}</div>
+                {% endif %}
             {% endfor %}
         {% endif %}
 
-        <form method="POST">
+        {# Pre-load values passed from the view for POST-error recovery #}
+        <input type="hidden" id="preload-course-ids" value="{{ selected_course_ids|join:',' }}">
+
+        <form method="POST" id="enrollment-form">
             {% csrf_token %}
             <div style="display:grid; gap:18px;">
+
+                {# â”€â”€ 1. STUDENT â”€â”€ #}
                 <div>
-                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Student</label>
+                    <label style="display:block;font-weight:700;margin-bottom:8px;color:#1E293B;">Student</label>
                     {{ form.student }}
+                    {% if form.student.errors %}
+                        <div style="color:#991B1B;margin-top:4px;font-size:13px;">{{ form.student.errors }}</div>
+                    {% endif %}
                 </div>
-                <div>
-                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Course</label>
-                    {{ form.course }}
+
+                {# â”€â”€ 2. PROGRAM (auto-filled, read-only) â”€â”€ #}
+                <div id="program-section" style="display:none;">
+                    <label style="display:block;font-weight:700;margin-bottom:8px;color:#1E293B;">Program</label>
+                    <input type="text" id="program-display" readonly value=""
+                        style="width:100%;padding:15px;border:1px solid #DCE4F2;border-radius:12px;
+                               background:#EFF6FF;font-size:15px;color:#1E40AF;font-weight:600;cursor:not-allowed;">
                 </div>
+
+                {# â”€â”€ 3. SEMESTER (AJAX-populated) â”€â”€ #}
+                <div id="semester-section" style="display:none;">
+                    <label style="display:block;font-weight:700;margin-bottom:8px;color:#1E293B;">Semester</label>
+                    <select id="id_semester"
+                        style="width:100%;padding:15px;border:1px solid #DCE4F2;border-radius:12px;background:#F8FAFC;font-size:15px;cursor:pointer;">
+                        <option value="">-- Select Semester --</option>
+                    </select>
+                </div>
+
+                {# â”€â”€ 4. COURSES (AJAX checkboxes, multi-select) â”€â”€ #}
+                <div id="course-section" style="display:none;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <label style="font-weight:700;color:#1E293B;">Courses</label>
+                        {# "Select All" header checkbox #}
+                        <label id="select-all-label"
+                            style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;
+                                   color:#F59E0B;cursor:pointer;padding:6px 12px;border:1px solid #FDE68A;
+                                   border-radius:8px;background:#FFFBEB;">
+                            <input type="checkbox" id="select-all"
+                                   style="width:16px;height:16px;cursor:pointer;accent-color:#F59E0B;">
+                            Select All
+                        </label>
+                    </div>
+                    {# Checkboxes are injected here by JavaScript #}
+                    <div id="course-checkboxes"></div>
+                    <div id="course-error" style="display:none;color:#991B1B;margin-top:6px;font-size:13px;">
+                        Please select at least one course.
+                    </div>
+                </div>
+
+                {# â”€â”€ 5. ENROLL DATE â”€â”€ #}
                 <div>
-                    <label style="display:block; font-weight:700; margin-bottom:8px; color:#1E293B;">Enroll Date</label>
+                    <label style="display:block;font-weight:700;margin-bottom:8px;color:#1E293B;">Enroll Date</label>
                     {{ form.enroll_date }}
+                    {% if form.enroll_date.errors %}
+                        <div style="color:#991B1B;margin-top:4px;font-size:13px;">{{ form.enroll_date.errors }}</div>
+                    {% endif %}
                 </div>
-                <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
-                    <button type="submit" style="background:#F59E0B; color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:700; cursor:pointer;">Enroll Student</button>
-                    <a href="{% url 'enrollment_list' %}" style="color:#64748B; text-decoration:none;">Cancel</a>
+
+                {# â”€â”€ ACTIONS â”€â”€ #}
+                <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+                    <button type="submit"
+                        style="background:#F59E0B;color:white;border:none;padding:14px 24px;
+                               border-radius:12px;font-weight:700;cursor:pointer;">
+                        Enroll Student
+                    </button>
+                    <a href="{% url 'enrollment_list' %}" style="color:#64748B;text-decoration:none;">Cancel</a>
                 </div>
+
             </div>
         </form>
     </div>
 </section>
+
+{# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ #}
+{# JavaScript â€” Fetch API dependent dropdowns + multi-select checkboxes        #}
+{# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ #}
+<script>
+    /**
+     * IDs of previously submitted courses, used to restore checkbox state
+     * when the form is re-rendered after a POST error.
+     */
+    const PRELOAD = {
+        studentId:  "{{ selected_student_id|default:'' }}",
+        semesterId: "{{ selected_semester_id|default:'' }}",
+        courseIds:  document.getElementById('preload-course-ids').value
+                        .split(',').filter(Boolean),
+    };
+
+    // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    function resetSemester() {
+        const sel = document.getElementById('id_semester');
+        sel.innerHTML = '<option value="">-- Select Semester --</option>';
+        document.getElementById('semester-section').style.display = 'none';
+        resetCourse();
+    }
+
+    function resetCourse() {
+        document.getElementById('course-checkboxes').innerHTML = '';
+        document.getElementById('select-all').checked = false;
+        document.getElementById('select-all').indeterminate = false;
+        document.getElementById('course-section').style.display = 'none';
+        document.getElementById('course-error').style.display = 'none';
+    }
+
+    /**
+     * Sync the "Select All" checkbox to reflect the current checked state
+     * of all course checkboxes (checked / indeterminate / unchecked).
+     */
+    function syncSelectAll() {
+        const all     = document.querySelectorAll('.course-checkbox');
+        const checked = document.querySelectorAll('.course-checkbox:checked');
+        const ctrl    = document.getElementById('select-all');
+        if (all.length === 0) {
+            ctrl.checked       = false;
+            ctrl.indeterminate = false;
+        } else if (checked.length === all.length) {
+            ctrl.checked       = true;
+            ctrl.indeterminate = false;
+        } else if (checked.length === 0) {
+            ctrl.checked       = false;
+            ctrl.indeterminate = false;
+        } else {
+            ctrl.checked       = false;
+            ctrl.indeterminate = true; // partial selection
+        }
+    }
+
+    // â”€â”€ AJAX loaders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    /**
+     * Fetches the student's program name and all semesters in that program.
+     * @param {string} studentId
+     * @param {string|null} preSelectSemesterId  Semester to auto-select (POST recovery).
+     */
+    function loadProgramSemesters(studentId, preSelectSemesterId = null) {
+        if (!studentId) {
+            document.getElementById('program-section').style.display = 'none';
+            resetSemester();
+            return;
+        }
+
+        fetch(`/ajax/get-program-semesters/?student_id=${encodeURIComponent(studentId)}`)
+            .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+            .then(data => {
+                document.getElementById('program-display').value = data.program_name;
+                document.getElementById('program-section').style.display = 'block';
+
+                const semSel = document.getElementById('id_semester');
+                semSel.innerHTML = '<option value="">-- Select Semester --</option>';
+                data.semesters.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value       = s.id;
+                    opt.textContent = s.name;
+                    if (String(s.id) === String(preSelectSemesterId)) opt.selected = true;
+                    semSel.appendChild(opt);
+                });
+                document.getElementById('semester-section').style.display = 'block';
+
+                if (preSelectSemesterId) {
+                    loadCourses(preSelectSemesterId, PRELOAD.courseIds);
+                }
+            })
+            .catch(() => {
+                document.getElementById('program-section').style.display = 'none';
+                resetSemester();
+            });
+    }
+
+    /**
+     * Fetches courses for a semester and renders them as labelled checkboxes.
+     * @param {string} semesterId
+     * @param {string[]} preSelectIds  Course IDs to pre-check (POST recovery).
+     */
+    function loadCourses(semesterId, preSelectIds = []) {
+        if (!semesterId) { resetCourse(); return; }
+
+        fetch(`/ajax/get-semester-courses/?semester_id=${encodeURIComponent(semesterId)}`)
+            .then(res => { if (!res.ok) throw new Error(); return res.json(); })
+            .then(data => {
+                const container = document.getElementById('course-checkboxes');
+                container.innerHTML = '';
+
+                if (data.courses.length === 0) {
+                    container.innerHTML =
+                        '<p style="color:#64748B;font-size:14px;padding:10px 0;">No courses found for this semester.</p>';
+                } else {
+                    data.courses.forEach(c => {
+                        const isChecked = preSelectIds.includes(String(c.id));
+
+                        const label = document.createElement('label');
+                        label.style.cssText =
+                            'display:flex;align-items:center;gap:12px;padding:12px 16px;' +
+                            'border:1px solid #DCE4F2;border-radius:10px;cursor:pointer;' +
+                            'margin-bottom:8px;background:white;transition:background .15s;';
+
+                        const cb = document.createElement('input');
+                        cb.type      = 'checkbox';
+                        cb.name      = 'course';          // submitted with the form POST
+                        cb.value     = c.id;
+                        cb.className = 'course-checkbox';
+                        cb.checked   = isChecked;
+                        cb.style.cssText = 'width:18px;height:18px;cursor:pointer;accent-color:#F59E0B;flex-shrink:0;';
+
+                        const span = document.createElement('span');
+                        span.textContent = c.name;
+                        span.style.cssText = 'font-size:15px;color:#1E293B;';
+
+                        label.appendChild(cb);
+                        label.appendChild(span);
+                        label.addEventListener('mouseenter', () => label.style.background = '#FFFBEB');
+                        label.addEventListener('mouseleave', () => label.style.background = 'white');
+                        container.appendChild(label);
+                    });
+                }
+
+                document.getElementById('course-section').style.display = 'block';
+                document.getElementById('course-error').style.display   = 'none';
+                syncSelectAll();
+            })
+            .catch(() => resetCourse());
+    }
+
+    // â”€â”€ Event listeners â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+    document.getElementById('id_student').addEventListener('change', function () {
+        document.getElementById('program-section').style.display = 'none';
+        resetSemester();
+        loadProgramSemesters(this.value);
+    });
+
+    document.getElementById('id_semester').addEventListener('change', function () {
+        resetCourse();
+        loadCourses(this.value);
+    });
+
+    /** "Select All" header checkbox toggles every course checkbox. */
+    document.getElementById('select-all').addEventListener('change', function () {
+        document.querySelectorAll('.course-checkbox').forEach(cb => {
+            cb.checked = this.checked;
+        });
+    });
+
+    /** Keep "Select All" in sync when individual checkboxes are clicked. */
+    document.getElementById('course-checkboxes').addEventListener('change', function (e) {
+        if (e.target.classList.contains('course-checkbox')) {
+            syncSelectAll();
+            document.getElementById('course-error').style.display = 'none';
+        }
+    });
+
+    /** Validate that at least one course is checked before submitting. */
+    document.getElementById('enrollment-form').addEventListener('submit', function (e) {
+        const visible   = document.getElementById('course-section').style.display !== 'none';
+        const anyChecked = document.querySelectorAll('.course-checkbox:checked').length > 0;
+        if (visible && !anyChecked) {
+            e.preventDefault();
+            document.getElementById('course-error').style.display = 'block';
+        }
+    });
+
+    // â”€â”€ Re-populate on page load (POST error recovery) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    document.addEventListener('DOMContentLoaded', function () {
+        if (PRELOAD.studentId) {
+            document.getElementById('id_student').value = PRELOAD.studentId;
+            loadProgramSemesters(PRELOAD.studentId, PRELOAD.semesterId);
+        }
+    });
+</script>
 
 {% endblock %}

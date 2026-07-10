@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
-        ('sms_users', '0010_merge_20260709_1900'),
+        ('sms_users', '0009_teacherassignment_assigned_date_and_more'),
     ]
 
     operations = [
