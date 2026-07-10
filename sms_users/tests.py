@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth.models import User, Group
-from .models import Teacher, Course, Program, Semester, Enrollment, Student
+from .models import Teacher, Course, Program, Semester, Enrollment, Student, Attendance, Marks
 
 
 class TeacherAttendanceTests(TestCase):
@@ -59,6 +59,64 @@ class TeacherAttendanceTests(TestCase):
         response = self.client.get('/teacher-marks/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Marks')
+
+
+class StudentDashboardTests(TestCase):
+    def setUp(self):
+        self.group = Group.objects.create(name='Student')
+        self.user = User.objects.create_user(username='student1', password='secret123')
+        self.user.groups.add(self.group)
+        self.program = Program.objects.create(program_name='Test Program')
+        self.semester = Semester.objects.create(semester_no=1, program=self.program)
+        self.student = Student.objects.create(
+            user=self.user,
+            student_name='Test Student',
+            gender='M',
+            dob='2000-01-01',
+            email='student@example.com',
+            phone='1234567890',
+            address='Test Address',
+            program=self.program,
+            semester=self.semester,
+        )
+        self.course = Course.objects.create(
+            course_code='TEST201',
+            course_name='Test Course',
+            program=self.program,
+            semester=self.semester,
+        )
+        self.enrollment = Enrollment.objects.create(
+            student=self.student,
+            course=self.course,
+            enroll_date='2026-01-01',
+        )
+        Attendance.objects.create(
+            enroll=self.enrollment,
+            att_date='2026-01-02',
+            status='P',
+        )
+        Attendance.objects.create(
+            enroll=self.enrollment,
+            att_date='2026-01-03',
+            status='A',
+        )
+        Marks.objects.create(
+            enroll=self.enrollment,
+            exam_type='MID',
+            exam_date='2026-01-04',
+            marks_obtained=80,
+            total_marks=100,
+        )
+
+    def test_student_dashboard_shows_profile_attendance_and_marks(self):
+        self.client.login(username='student1', password='secret123')
+        response = self.client.get('/student-dashboard/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Test Student')
+        self.assertContains(response, 'Test Course')
+        self.assertContains(response, '50%')
+        self.assertContains(response, '80.00')
 
 
 class CourseAdminTests(TestCase):

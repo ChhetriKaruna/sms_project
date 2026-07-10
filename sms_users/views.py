@@ -7,7 +7,7 @@ from django.contrib.auth.models import User, Group
 from django.contrib import messages
 from django.http import HttpResponse
 from django.db import IntegrityError
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Avg
 
 from .models import (
     Student,
@@ -19,6 +19,7 @@ from .models import (
     Enrollment,
     Attendance,
     TeacherAssignment,
+    Marks,
 )
 from .forms import CourseForm, EnrollmentForm, CreateAccountForm, ResetPasswordForm
 # HOME PAGE
@@ -409,11 +410,36 @@ def teacher_dashboard(request):
 @login_required
 def student_dashboard(request):
 
-    # OPTIONAL SAFETY CHECK
     if not request.user.groups.filter(name='Student').exists():
         return HttpResponse("Access Denied")
 
-    return render(request, 'sms_users/student_dashboard.html')
+    student = Student.objects.filter(user=request.user).select_related('program', 'semester').first()
+    if student is None:
+        student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
+
+    enrollments = []
+    attendance_percent = 0
+    attendance_percent_display = '0%'
+    recent_marks = []
+
+    if student is not None:
+        enrollments = Enrollment.objects.filter(student=student).select_related('course__program', 'course__semester')
+        attendance_records = Attendance.objects.filter(enroll__student=student)
+        total_records = attendance_records.count()
+        present_records = attendance_records.filter(status='P').count()
+        attendance_percent = round((present_records / total_records) * 100, 2) if total_records else 0
+        attendance_percent_display = f"{int(attendance_percent)}%" if attendance_percent.is_integer() else f"{attendance_percent:.2f}%"
+        recent_marks = Marks.objects.filter(enroll__student=student).select_related('enroll__course').order_by('-exam_date', '-mark_id')[:5]
+
+    context = {
+        'student': student,
+        'student_name': student.student_name if student else request.user.get_full_name() or request.user.username,
+        'enrollments': enrollments,
+        'attendance_percent': attendance_percent,
+        'attendance_percent_display': attendance_percent_display,
+        'recent_marks': recent_marks,
+    }
+    return render(request, 'sms_users/student_dashboard.html', context)
 
 @login_required
 def add_student(request):

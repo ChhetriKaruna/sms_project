@@ -3,39 +3,64 @@
 {% block title %}Student Dashboard{% endblock %}
 
 {% block content %}
-
 <section style="padding:30px 40px;">
-
     <h1>Welcome, {{ student_name }}</h1>
-    <p>View your attendance, results, and profile.</p>
+    <p>Track your profile, enrolled courses, attendance, and latest marks here.</p>
 
-    <div class="cards" style="margin-top: 40px;">
-
+    <div class="cards" style="margin-top: 30px;">
         <div class="card">
             <h3>Attendance</h3>
-            <p>{{ attendance_percent }}% present</p>
+            <p>{{ attendance_percent_display }} present</p>
         </div>
-
         <div class="card">
-            <h3>Results</h3>
-            <p>View your latest marks.</p>
+            <h3>Enrolled Courses</h3>
+            <p>{{ enrollments|length }} course{{ enrollments|length|pluralize }}</p>
         </div>
-
         <div class="card">
-            <h3>Profile</h3>
-            <p>View and update your details.</p>
+            <h3>Latest Results</h3>
+            <p>{{ recent_marks|length }} recent mark entry{{ recent_marks|length|pluralize }}</p>
         </div>
-
     </div>
 
+    <div style="margin-top: 30px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="card">
+            <h3>My Details</h3>
+            {% if student %}
+                <p><strong>Name:</strong> {{ student.student_name }}</p>
+                <p><strong>Email:</strong> {{ student.email }}</p>
+                <p><strong>Phone:</strong> {{ student.phone }}</p>
+                <p><strong>Program:</strong> {{ student.program.program_name }}</p>
+                <p><strong>Semester:</strong> {{ student.semester.semester_no }}</p>
+            {% else %}
+                <p>Your student profile is not linked yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>My Courses</h3>
+            {% if enrollments %}
+                <ul>
+                    {% for enrollment in enrollments %}
+                        <li>{{ enrollment.course.course_code }} - {{ enrollment.course.course_name }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No courses enrolled yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h3>Recent Marks</h3>
+            {% if recent_marks %}
+                <ul>
+                    {% for mark in recent_marks %}
+                        <li>{{ mark.enroll.course.course_code }} - {{ mark.exam_type }}: {{ mark.marks_obtained }}/{{ mark.total_marks }}</li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No marks available yet.</p>
+            {% endif %}
+        </div>
+    </div>
 </section>
-
 {% endblock %}
-
-
-
-<!-- <h3>Welcome {{ request.user.username }}</h3>
-
-<p>You are logged in as STUDENT</p>
-
-<a href="/logout/">Logout</a> -->
