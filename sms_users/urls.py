@@ -83,6 +83,9 @@ path('courses/delete/<int:course_id>/', views.delete_course, name='delete_course
 path('enrollments/', views.enrollment_list, name='enrollment_list'),
 path('enrollments/add/', views.add_enrollment, name='add_enrollment'),
 path('enrollments/delete/<int:enrollment_id>/', views.delete_enrollment, name='delete_enrollment'),
+# AJAX endpoints for dependent dropdowns on the enrollment form
+path('ajax/get-program-semesters/', views.ajax_get_program_semesters, name='ajax_get_program_semesters'),
+path('ajax/get-semester-courses/', views.ajax_get_semester_courses, name='ajax_get_semester_courses'),
 path("teacher-profile/", views.teacher_profile, name="teacher_profile"),
 path("teacher-courses/", views.teacher_courses, name="teacher_courses"),
 path("teacher-courses/<int:assignment_id>/", views.teacher_course_detail, name="teacher_course_detail"),

@@ -5,7 +5,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.db import IntegrityError
 from django.db.models import Count, Q
 
@@ -221,23 +221,147 @@ def enrollment_list(request):
 
 
 @login_required
+def ajax_get_program_semesters(request):
+    """
+    AJAX endpoint — GET /ajax/get-program-semesters/?student_id=<id>
+
+    Returns the program name and all semesters that belong to the given
+    student's program.  The frontend uses this to:
+      1. Display the student's program in a read-only field.
+      2. Populate the Semester dropdown.
+    """
+    if not request.user.groups.filter(name='Admin').exists():
+        return JsonResponse({'error': 'Access denied'}, status=403)
+
+    student_id = request.GET.get('student_id')
+    if not student_id:
+        return JsonResponse({'error': 'Missing student_id'}, status=400)
+
+    student = get_object_or_404(Student, pk=student_id)
+    semesters = (
+        Semester.objects
+        .filter(program=student.program)
+        .order_by('semester_no')
+    )
+
+    return JsonResponse({
+        'program_id': student.program.program_id,
+        'program_name': student.program.program_name,
+        'semesters': [
+            {'id': s.semester_id, 'name': f'Semester {s.semester_no}'}
+            for s in semesters
+        ],
+    })
+
+
+@login_required
+def ajax_get_semester_courses(request):
+    """
+    AJAX endpoint — GET /ajax/get-semester-courses/?semester_id=<id>
+
+    Returns all courses that belong to the given semester.  The frontend
+    uses this to populate the Course dropdown after a semester is chosen.
+    """
+    if not request.user.groups.filter(name='Admin').exists():
+        return JsonResponse({'error': 'Access denied'}, status=403)
+
+    semester_id = request.GET.get('semester_id')
+    if not semester_id:
+        return JsonResponse({'error': 'Missing semester_id'}, status=400)
+
+    courses = (
+        Course.objects
+        .filter(semester_id=semester_id)
+        .order_by('course_code')
+    )
+
+    return JsonResponse({
+        'courses': [
+            {'id': c.course_id, 'name': str(c)}
+            for c in courses
+        ],
+    })
+
+
+@login_required
 def add_enrollment(request):
     if not request.user.groups.filter(name='Admin').exists():
         return HttpResponse("Access Denied")
 
     form = EnrollmentForm(request.POST or None, initial={'enroll_date': date.today()})
 
+    # Used to re-populate AJAX-driven fields when the form is re-shown after an error.
+    selected_student_id = None
+    selected_semester_id = None
+    selected_course_ids = []   # list — multiple courses can be submitted
+
     if request.method == 'POST':
+        # Collect all checked course checkboxes (multiple values, same field name).
+        course_ids = request.POST.getlist('course')
+
         if form.is_valid():
+            student = form.cleaned_data['student']
+            enroll_date = form.cleaned_data['enroll_date']
+
+            if not course_ids:
+                messages.error(request, 'Please select at least one course.')
+            else:
+                # Server-side guard: fetch only courses that actually belong to the
+                # student's program.  If the count differs, someone tampered with
+                # the request and we reject it entirely.
+                valid_courses = Course.objects.filter(
+                    pk__in=course_ids,
+                    program=student.program
+                )
+                if valid_courses.count() != len(course_ids):
+                    messages.error(
+                        request,
+                        "One or more selected courses do not belong to the "
+                        "student's program. Enrollment rejected."
+                    )
+                else:
+                    enrolled_count = 0
+                    skipped_count = 0
+                    for course in valid_courses:
+                        # get_or_create avoids IntegrityError on duplicates.
+                        _, created = Enrollment.objects.get_or_create(
+                            student=student,
+                            course=course,
+                            defaults={'enroll_date': enroll_date},
+                        )
+                        if created:
+                            enrolled_count += 1
+                        else:
+                            skipped_count += 1
+
+                    if enrolled_count:
+                        messages.success(
+                            request,
+                            f'Successfully enrolled in {enrolled_count} course(s).'
+                        )
+                    if skipped_count:
+                        messages.warning(
+                            request,
+                            f'{skipped_count} course(s) skipped — already enrolled.'
+                        )
+                    return redirect('enrollment_list')
+
+        # Preserve submitted values so JavaScript can restore the dropdowns.
+        selected_student_id = request.POST.get('student')
+        selected_course_ids = course_ids
+        if selected_course_ids:
             try:
-                form.save()
-                messages.success(request, 'Student enrolled successfully.')
-                return redirect('enrollment_list')
-            except IntegrityError:
-                messages.error(request, 'This student is already enrolled in the selected course.')
+                selected_semester_id = Course.objects.get(
+                    pk=selected_course_ids[0]
+                ).semester_id
+            except Course.DoesNotExist:
+                selected_semester_id = None
 
     return render(request, 'sms_users/add_enrollment.html', {
         'form': form,
+        'selected_student_id': selected_student_id,
+        'selected_semester_id': selected_semester_id,
+        'selected_course_ids': selected_course_ids,
     })
 
 
