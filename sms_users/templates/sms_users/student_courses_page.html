@@ -3,28 +3,42 @@
 {% block title %}My Courses{% endblock %}
 
 {% block content %}
-<section style="padding:30px 40px;">
-    <h1>My Courses</h1>
-    <p>All courses you are currently enrolled in.</p>
 
-    <div style="margin-top: 30px;">
-        {% if enrollments %}
-            <div style="display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
-                {% for enrollment in enrollments %}
-                    <div class="card">
-                        <h3 style="margin-bottom:8px;">{{ enrollment.course.course_code }}</h3>
-                        <p style="font-size:15px; font-weight:500; margin-bottom:12px;">{{ enrollment.course.course_name }}</p>
-                        <hr style="border:none; border-top:1px solid #eee; margin-bottom:12px;">
-                        <p><strong>Program:</strong> {{ enrollment.course.program.program_name }}</p>
-                        <p><strong>Semester:</strong> {{ enrollment.course.semester.semester_no }}</p>
+<div style="background:linear-gradient(135deg,#2563EB,#06B6D4);padding:32px 40px;">
+    <div style="font-size:13px;color:rgba(255,255,255,.75);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Student Portal</div>
+    <h1 style="color:#fff;font-size:26px;font-weight:700;margin-bottom:4px;">&#128218; My Courses</h1>
+    <p style="color:rgba(255,255,255,.8);font-size:14px;margin:0;">All courses you are currently enrolled in.</p>
+</div>
+
+<section style="padding:30px 40px;">
+    {% if enrollments %}
+    <div style="display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));">
+        {% for enrollment in enrollments %}
+        <div class="card" style="padding:0;overflow:hidden;">
+            <div style="height:6px;background:linear-gradient(90deg,#2563EB,#06B6D4);"></div>
+            <div style="padding:24px;">
+                <div style="display:inline-block;padding:4px 12px;background:#DBEAFE;color:#1E40AF;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:12px;">{{ enrollment.course.course_code }}</div>
+                <h3 style="font-size:16px;color:#1E293B;margin-bottom:16px;line-height:1.4;">{{ enrollment.course.course_name }}</h3>
+                <div style="border-top:1px solid #F1F5F9;padding-top:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="color:#94A3B8;">Program</span>
+                        <span style="font-weight:600;color:#334155;">{{ enrollment.course.program.program_name }}</span>
                     </div>
-                {% endfor %}
+                    <div style="display:flex;justify-content:space-between;">
+                        <span style="color:#94A3B8;">Semester</span>
+                        <span style="font-weight:600;color:#334155;">Semester {{ enrollment.course.semester.semester_no }}</span>
+                    </div>
+                </div>
             </div>
-        {% else %}
-            <div class="card">
-                <p>You are not enrolled in any courses yet. Please contact the admin.</p>
-            </div>
-        {% endif %}
+        </div>
+        {% endfor %}
     </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:48px;">
+        <div style="font-size:48px;margin-bottom:16px;">&#128301;</div>
+        <h3 style="color:#475569;margin-bottom:8px;">No Courses Yet</h3>
+        <p style="color:#94A3B8;font-size:14px;">You are not enrolled in any courses. Please contact the admin.</p>
+    </div>
+    {% endif %}
 </section>
 {% endblock %}

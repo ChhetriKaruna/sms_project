@@ -1,4 +1,5 @@
 from datetime import date
+import re
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout
@@ -641,23 +642,40 @@ def student_marks_page(request):
         student = Student.objects.filter(email=request.user.email).select_related('program', 'semester').first()
 
     marks_by_course = []
+    grand_total_obtained = 0
+    grand_total_marks = 0
     if student:
         enrollments = Enrollment.objects.filter(student=student).select_related('course')
         for enroll in enrollments:
             marks = Marks.objects.filter(enroll=enroll).order_by('exam_date')
-            if marks.exists():
-                total_obtained = sum(m.marks_obtained for m in marks)
-                total_possible = sum(m.total_marks for m in marks)
-                overall = round((total_obtained / total_possible) * 100, 2) if total_possible else 0
-                marks_by_course.append({
-                    'course': enroll.course,
-                    'marks': marks,
-                    'overall_percent': f"{int(overall)}%" if overall == int(overall) else f"{overall:.2f}%",
-                })
+            for m in marks:
+                if m.total_marks is not None:
+                    if m.status == 'PRESENT' and m.marks_obtained is not None:
+                        # Present: add both obtained and total
+                        grand_total_obtained += m.marks_obtained
+                        grand_total_marks += m.total_marks
+                    elif m.status == 'ABSENT':
+                        # Absent: 0 obtained but full total still counts
+                        grand_total_marks += m.total_marks
+                    # Pending (no record) → excluded until marks are entered
+            # include every enrolled course, even those with no marks yet
+            marks_by_course.append({
+                'course': enroll.course,
+                'marks': marks,
+                'has_marks': marks.exists(),
+            })
+
+    grand_percentage = (
+        round((grand_total_obtained / grand_total_marks) * 100, 2)
+        if grand_total_marks > 0 else None
+    )
 
     return render(request, 'sms_users/student_marks_page.html', {
         'student': student,
         'marks_by_course': marks_by_course,
+        'grand_total_obtained': grand_total_obtained,
+        'grand_total_marks': grand_total_marks,
+        'grand_percentage': grand_percentage,
     })
 
 
@@ -665,16 +683,62 @@ def student_marks_page(request):
 def add_student(request):
     programs = Program.objects.all()
     semesters = Semester.objects.all()
-    
+
     if request.method == 'POST':
-        student_name = request.POST.get('student_name')
-        gender = request.POST.get('gender')
-        dob = request.POST.get('dob')  
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
-        program_id = request.POST.get('program')
-        semester_id = request.POST.get('semester')
+        student_name = request.POST.get('student_name', '').strip()
+        gender       = request.POST.get('gender', '')
+        dob          = request.POST.get('dob', '')
+        email        = request.POST.get('email', '').strip()
+        phone        = request.POST.get('phone', '').strip()
+        address      = request.POST.get('address', '').strip()
+        program_id   = request.POST.get('program')
+        semester_id  = request.POST.get('semester')
+
+        errors = []
+
+        # Name: letters, spaces, dots, hyphens only; min 2 chars
+        if not student_name or len(student_name) < 2:
+            errors.append("Full name must be at least 2 characters.")
+        elif not re.match(r"^[A-Za-z][A-Za-z\s.\-']{1,}$", student_name):
+            errors.append("Name must contain letters only (spaces, dots, hyphens allowed).")
+
+        # Date of birth: must be in the past; age 10–60
+        if not dob:
+            errors.append("Date of birth is required.")
+        else:
+            try:
+                dob_date = date.fromisoformat(dob)
+                today    = date.today()
+                age      = today.year - dob_date.year - ((today.month, today.day) < (dob_date.month, dob_date.day))
+                if dob_date >= today:
+                    errors.append("Date of birth must be in the past.")
+                elif age < 10:
+                    errors.append("Student must be at least 10 years old.")
+                elif age > 60:
+                    errors.append("Please enter a valid date of birth.")
+            except ValueError:
+                errors.append("Invalid date of birth.")
+
+        # Email: unique in Student table
+        if not email:
+            errors.append("Email is required.")
+        elif Student.objects.filter(email=email).exists():
+            errors.append("A student with this email already exists.")
+
+        # Phone: exactly 10 digits
+        if phone and not re.match(r"^\d{10}$", phone):
+            errors.append("Phone number must be exactly 10 digits.")
+
+        # Address: min 5 chars
+        if address and len(address) < 5:
+            errors.append("Address must be at least 5 characters.")
+
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+            return render(request, 'sms_users/add_student.html', {
+                'programs': programs, 'semesters': semesters, 'post': request.POST,
+            })
 
         Student.objects.create(
             student_name=student_name,
@@ -686,9 +750,10 @@ def add_student(request):
             program_id=program_id,
             semester_id=semester_id,
         )
+        messages.success(request, "Student added successfully.")
         return redirect('admin_dashboard')
-    
-    return render (request, 'sms_users/add_student.html', {'programs': programs, 'semesters': semesters})
+
+    return render(request, 'sms_users/add_student.html', {'programs': programs, 'semesters': semesters})
 
 
 @login_required
@@ -746,39 +811,58 @@ def add_teacher(request):
 
     if request.method == "POST":
 
-        teacher_name = request.POST.get("teacher_name")
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-        gender = request.POST.get("gender")
-        dob = request.POST.get("dob")
-        email = request.POST.get("email")
-        phone = request.POST.get("phone")
-        address = request.POST.get("address")
+        teacher_name = request.POST.get("teacher_name", "").strip()
+        gender       = request.POST.get("gender", "")
+        dob          = request.POST.get("dob", "")
+        email        = request.POST.get("email", "").strip()
+        phone        = request.POST.get("phone", "").strip()
+        address      = request.POST.get("address", "").strip()
 
-        # Check if username already exists
-        if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists.")
-            return render(request, "sms_users/add_teacher.html")
+        errors = []
 
-        # Check if email already exists
-        if User.objects.filter(email=email).exists():
-            messages.error(request, "Email already exists.")
-            return render(request, "sms_users/add_teacher.html")
+        # Name: letters, spaces, dots, hyphens only; min 2 chars
+        if not teacher_name or len(teacher_name) < 2:
+            errors.append("Full name must be at least 2 characters.")
+        elif not re.match(r"^[A-Za-z][A-Za-z\s.\-']{1,}$", teacher_name):
+            errors.append("Name must contain letters only (spaces, dots, hyphens allowed).")
 
-        # Create Django User
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password
-        )
+        # Date of birth: must be in the past; age 21–70
+        if not dob:
+            errors.append("Date of birth is required.")
+        else:
+            try:
+                dob_date = date.fromisoformat(dob)
+                today    = date.today()
+                age      = today.year - dob_date.year - ((today.month, today.day) < (dob_date.month, dob_date.day))
+                if dob_date >= today:
+                    errors.append("Date of birth must be in the past.")
+                elif age < 21:
+                    errors.append("Teacher must be at least 21 years old.")
+                elif age > 70:
+                    errors.append("Please enter a valid date of birth.")
+            except ValueError:
+                errors.append("Invalid date of birth.")
 
-        # Add user to Teacher group
-        teacher_group, created = Group.objects.get_or_create(name="Teacher")
-        user.groups.add(teacher_group)
+        # Email: unique in Teacher table
+        if not email:
+            errors.append("Email is required.")
+        elif Teacher.objects.filter(email=email).exists():
+            errors.append("A teacher with this email already exists.")
 
-        # Create Teacher record
+        # Phone: exactly 10 digits
+        if phone and not re.match(r"^\d{10}$", phone):
+            errors.append("Phone number must be exactly 10 digits.")
+
+        # Address: min 5 chars
+        if address and len(address) < 5:
+            errors.append("Address must be at least 5 characters.")
+
+        if errors:
+            for e in errors:
+                messages.error(request, e)
+            return render(request, "sms_users/add_teacher.html", {'post': request.POST})
+
         Teacher.objects.create(
-            user=user,
             teacher_name=teacher_name,
             gender=gender,
             dob=dob,
@@ -786,9 +870,7 @@ def add_teacher(request):
             phone=phone,
             address=address,
         )
-
         messages.success(request, "Teacher added successfully.")
-
         return redirect("teacher_list")
 
     return render(request, "sms_users/add_teacher.html")
@@ -1116,6 +1198,7 @@ def teacher_marks(request):
             mark = enrollment.marks_set.filter(exam_type=selected_exam).first() if hasattr(enrollment, 'marks_set') else None
             marks_rows.append({
                 'enrollment': enrollment,
+                'status': mark.status if mark else 'PRESENT',
                 'marks_obtained': mark.marks_obtained if mark else '',
                 'total_marks': mark.total_marks if mark else '',
             })
@@ -1130,12 +1213,26 @@ def teacher_marks(request):
             for enrollment in enrollments:
                 obtained = request.POST.get(f'obtained_{enrollment.enroll_id}')
                 total = request.POST.get(f'total_{enrollment.enroll_id}')
-                if obtained is not None and total is not None:
+                status = request.POST.get(f'status_{enrollment.enroll_id}', 'PRESENT')
+                if status == 'ABSENT':
+                    total_val = request.POST.get(f'total_{enrollment.enroll_id}')
                     from .models import Marks
                     Marks.objects.update_or_create(
                         enroll=enrollment,
                         exam_type=exam_type,
-                        defaults={'exam_date': date.today(), 'marks_obtained': obtained, 'total_marks': total}
+                        defaults={
+                            'exam_date': date.today(),
+                            'status': 'ABSENT',
+                            'marks_obtained': None,
+                            'total_marks': total_val if total_val and total_val != '' else None,
+                        }
+                    )
+                elif obtained is not None and total is not None and obtained != '' and total != '':
+                    from .models import Marks
+                    Marks.objects.update_or_create(
+                        enroll=enrollment,
+                        exam_type=exam_type,
+                        defaults={'exam_date': date.today(), 'status': 'PRESENT', 'marks_obtained': obtained, 'total_marks': total}
                     )
             messages.success(request, 'Marks saved successfully.')
             return redirect('teacher_marks')

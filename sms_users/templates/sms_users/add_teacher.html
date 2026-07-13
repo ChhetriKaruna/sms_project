@@ -14,52 +14,63 @@
         <form method="POST">
             {% csrf_token %}
 
+            {% if messages %}
+            <div style="margin-bottom:16px;">
+                {% for message in messages %}
+                <div style="padding:10px 14px; margin-bottom:6px; border-radius:8px;
+                    {% if message.tags == 'error' %}background:#FEF2F2;color:#991B1B;border-left:4px solid #EF4444;
+                    {% else %}background:#ECFDF5;color:#065F46;border-left:4px solid #10B981;{% endif %}
+                    font-size:13px;">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
             <label>Teacher Name</label>
             <input type="text"
                    name="teacher_name"
                    placeholder="Enter full name"
-                   required>
-
-            <label>Username</label>
-            <input type="text"
-                   name="username"
-                   placeholder="Enter username"
-                   required>
-
-            <label>Password</label>
-            <input type="password"
-                   name="password"
-                   placeholder="Enter password"
-                   required>
+                   value="{{ post.teacher_name }}"
+                   pattern="[A-Za-z][A-Za-z\s.\-']{1,}"
+                   title="Letters, spaces, dots and hyphens only"
+                   minlength="2" maxlength="100" required>
 
             <label>Gender</label>
             <select name="gender"
                     style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">
-                <option value="M">Male</option>
-                <option value="F">Female</option>
-                <option value="O">Other</option>
+                <option value="M" {% if post.gender == 'M' %}selected{% endif %}>Male</option>
+                <option value="F" {% if post.gender == 'F' %}selected{% endif %}>Female</option>
+                <option value="O" {% if post.gender == 'O' %}selected{% endif %}>Other</option>
             </select>
 
             <label>Date of Birth</label>
             <input type="date"
                    name="dob"
+                   value="{{ post.dob }}"
+                   max="{% now 'Y-m-d' %}"
                    required>
 
             <label>Email</label>
             <input type="email"
                    name="email"
                    placeholder="Enter email"
+                   value="{{ post.email }}"
                    required>
 
             <label>Phone</label>
             <input type="text"
                    name="phone"
-                   placeholder="Enter phone number">
+                   placeholder="Enter phone number (10 digits)"
+                   value="{{ post.phone }}"
+                   pattern="\d{10}"
+                   title="Exactly 10 digits, numbers only"
+                   maxlength="10"
+                   inputmode="numeric">
 
             <label>Address</label>
             <textarea name="address"
                       placeholder="Enter address"
-                      style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;"></textarea>
+                      minlength="5"
+                      style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">{{ post.address }}</textarea>
 
             <button type="submit"
                     class="login-submit"

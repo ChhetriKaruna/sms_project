@@ -3,54 +3,98 @@
 {% block title %}Latest Results{% endblock %}
 
 {% block content %}
-<section style="padding:30px 40px;">
-    <h1>Latest Results</h1>
-    <p>Your marks and exam results grouped by course.</p>
 
-    <div style="margin-top: 30px;">
+<div style="background:linear-gradient(135deg,#7C3AED,#2563EB);padding:32px 40px;">
+    <div style="font-size:13px;color:rgba(255,255,255,.75);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Student Portal</div>
+    <h1 style="color:#fff;font-size:26px;font-weight:700;margin-bottom:4px;">&#127942; Latest Results</h1>
+    <p style="color:rgba(255,255,255,.8);font-size:14px;margin:0;">Your marks and exam results grouped by course.</p>
+</div>
+
+<section style="padding:30px 40px;">
+    <div style="margin-top:0;">
         {% if marks_by_course %}
             {% for item in marks_by_course %}
-                <div class="card" style="margin-bottom: 24px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                        <h3>{{ item.course.course_code }} — {{ item.course.course_name }}</h3>
-                        <span style="padding:4px 14px; border-radius:20px; font-weight:600; font-size:14px;
-                            background:#DBEAFE; color:#1E40AF;">
-                            Overall: {{ item.overall_percent }}
-                        </span>
+            <div class="card" style="margin-bottom:20px;padding:0;overflow:hidden;">
+                <div style="padding:16px 24px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <span style="display:inline-block;padding:3px 10px;background:#EDE9FE;color:#5B21B6;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:4px;">{{ item.course.course_code }}</span>
+                        <h3 style="font-size:15px;color:#1E293B;margin:0;">{{ item.course.course_name }}</h3>
                     </div>
-
-                    <table style="width:100%; border-collapse:collapse; font-size:14px;">
-                        <thead>
-                            <tr style="background:#f5f5f5;">
-                                <th style="padding:8px 12px; text-align:left; border-bottom:2px solid #eee;">Exam Type</th>
-                                <th style="padding:8px 12px; text-align:left; border-bottom:2px solid #eee;">Date</th>
-                                <th style="padding:8px 12px; text-align:left; border-bottom:2px solid #eee;">Obtained</th>
-                                <th style="padding:8px 12px; text-align:left; border-bottom:2px solid #eee;">Total</th>
-                                <th style="padding:8px 12px; text-align:left; border-bottom:2px solid #eee;">Percentage</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for mark in item.marks %}
-                                {% with pct=mark.marks_obtained|floatformat:2 %}
-                                <tr style="border-bottom:1px solid #f0f0f0;">
-                                    <td style="padding:8px 12px;">{{ mark.get_exam_type_display }}</td>
-                                    <td style="padding:8px 12px;">{{ mark.exam_date }}</td>
-                                    <td style="padding:8px 12px; font-weight:600;">{{ mark.marks_obtained }}</td>
-                                    <td style="padding:8px 12px;">{{ mark.total_marks }}</td>
-                                    <td style="padding:8px 12px;">
-                                        {% widthratio mark.marks_obtained mark.total_marks 100 %}%
-                                    </td>
-                                </tr>
-                                {% endwith %}
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                    {% if item.has_marks %}
+                    <span style="font-size:12px;color:#10B981;font-weight:600;">&#9679; Results In</span>
+                    {% else %}
+                    <span style="font-size:12px;color:#F59E0B;font-weight:600;">&#9679; Pending</span>
+                    {% endif %}
                 </div>
-            {% endfor %}
-        {% else %}
-            <div class="card">
-                <p>No marks records found yet.</p>
+                <div style="padding:16px 24px;">
+                {% if item.has_marks %}
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        {% for mark in item.marks %}
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#F8FAFC;border-radius:10px;border-left:4px solid {% if mark.status == 'ABSENT' %}#EF4444{% else %}#2563EB{% endif %};">
+                            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                                <span style="padding:4px 12px;border-radius:20px;font-size:12px;font-weight:600;
+                                    {% if mark.status == 'ABSENT' %}background:#FEF2F2;color:#991B1B;
+                                    {% elif mark.exam_type == 'MID' %}background:#DBEAFE;color:#1E40AF;
+                                    {% elif mark.exam_type == 'FIN' %}background:#EDE9FE;color:#5B21B6;
+                                    {% elif mark.exam_type == 'QUIZ' %}background:#ECFDF5;color:#065F46;
+                                    {% elif mark.exam_type == 'ASSIGN' %}background:#FEF3C7;color:#92400E;
+                                    {% else %}background:#F0FDF4;color:#166534;{% endif %}">
+                                    {{ mark.get_exam_type_display }}
+                                </span>
+                                <span style="font-size:12px;color:#94A3B8;">{{ mark.exam_date }}</span>
+                            </div>
+                            {% if mark.status == 'ABSENT' %}
+                            <div style="text-align:right;">
+                                <div style="font-size:14px;font-weight:700;color:#EF4444;">ABSENT</div>
+                                <div style="font-size:11px;color:#94A3B8;">0 / {{ mark.total_marks }}</div>
+                            </div>
+                            {% else %}
+                            <div style="text-align:right;">
+                                <span style="font-size:16px;font-weight:700;color:#1E293B;">{{ mark.marks_obtained }}</span>
+                                <span style="color:#94A3B8;font-size:13px;"> / {{ mark.total_marks }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="display:flex;align-items:center;gap:12px;padding:14px;background:#FFFBEB;border-radius:10px;border-left:4px solid #F59E0B;">
+                        <span style="font-size:20px;">&#9203;</span>
+                        <span style="font-size:13px;color:#92400E;font-weight:500;">Result Pending &mdash; marks have not been entered yet.</span>
+                    </div>
+                {% endif %}
+                </div>
             </div>
+            {% endfor %}
+
+            {% if grand_total_marks > 0 %}
+            <div style="background:linear-gradient(135deg,#1E40AF,#7C3AED);border-radius:16px;padding:24px 28px;margin-top:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                    <div>
+                        <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:4px;">Cumulative Total &mdash; pending excluded from %</div>
+                        <div style="font-size:28px;font-weight:800;color:#fff;">{{ grand_total_obtained }} <span style="font-size:18px;font-weight:400;color:rgba(255,255,255,.7);">/ {{ grand_total_marks }}</span></div>
+                    </div>
+                    {% if grand_percentage %}
+                    <div style="text-align:center;">
+                        <div style="font-size:36px;font-weight:800;color:#fff;">{{ grand_percentage }}%</div>
+                        <div style="font-size:12px;color:rgba(255,255,255,.7);">Overall Score</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if grand_percentage %}
+                <div style="margin-top:14px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;">
+                    <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.9);width:{{ grand_percentage }}%;"></div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+        <div class="card" style="text-align:center;padding:48px;">
+            <div style="font-size:48px;margin-bottom:16px;">&#128301;</div>
+            <h3 style="color:#475569;margin-bottom:8px;">No Enrolled Courses</h3>
+            <p style="color:#94A3B8;font-size:14px;">No enrollment records found.</p>
+        </div>
         {% endif %}
     </div>
 </section>

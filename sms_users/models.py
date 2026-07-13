@@ -192,12 +192,18 @@ class Marks(models.Model):
         ("PRAC", "Practical"),
     ]
 
+    STATUS_CHOICES = [
+        ("PRESENT", "Present"),
+        ("ABSENT", "Absent"),
+    ]
+
     mark_id = models.AutoField(primary_key=True)
     enroll = models.ForeignKey(Enrollment, on_delete=models.CASCADE)
     exam_type = models.CharField(max_length=6, choices=EXAM_TYPE_CHOICES)
     exam_date = models.DateField()
-    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2)
-    total_marks = models.DecimalField(max_digits=5, decimal_places=2)
+    status = models.CharField(max_length=7, choices=STATUS_CHOICES, default="PRESENT")
+    marks_obtained = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    total_marks = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
 
     class Meta:
         constraints = [
