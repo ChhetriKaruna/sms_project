@@ -119,6 +119,16 @@ class StudentDashboardTests(TestCase):
         self.assertContains(response, '80.00')
 
 
+class LoginTemplateTests(TestCase):
+    def test_login_page_renders_without_merge_conflict_markers(self):
+        response = self.client.get('/login/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Role Based Login')
+        self.assertNotContains(response, '<<<<<<<')
+        self.assertNotContains(response, '>>>>>>>')
+
+
 class CourseAdminTests(TestCase):
     def setUp(self):
         admin_group = Group.objects.create(name='Admin')

@@ -66,13 +66,6 @@ class Teacher(models.Model):
         ("O", "Other"),
     ]
 
-    user = models.OneToOneField(
-        User,
-        on_delete=models.CASCADE,
-        null=True,
-        blank=True
-    )
-
     teacher_id = models.AutoField(primary_key=True)
     teacher_name = models.CharField(max_length=100)
     gender = models.CharField(max_length=1, choices=GENDER_CHOICES)
