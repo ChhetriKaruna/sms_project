@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<section style="padding: 120px 60px 60px;">
+<section style="padding:30px 40px;">
 
     <h1>Edit Student</h1>
 
@@ -24,7 +24,7 @@
             </select>
 
             <label>Date of Birth</label>
-            <input type="date" name="dob" value="{{ student.dob }}" required>
+            <input type="date" name="dob" value="{{ student.dob|date:'Y-m-d' }}" required>
 
             <label>Email</label>
             <input type="email" name="email" value="{{ student.email }}" required>

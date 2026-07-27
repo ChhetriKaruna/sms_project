@@ -1,0 +1,46 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Course Details{% endblock %}
+
+{% block content %}
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <h1 style="color:#1E293B; margin-bottom:10px;">📘 {{ assignment.course.course_name }}</h1>
+    <p style="color:#64748B; margin-bottom:25px;">{{ assignment.course.course_code }} • {{ assignment.course.program.program_name }} • {{ assignment.course.semester }}</p>
+
+    <div style="background:white; padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:25px;">
+        <h3 style="margin-top:0;">Course Information</h3>
+        <p><strong>Code:</strong> {{ assignment.course.course_code }}</p>
+        <p><strong>Name:</strong> {{ assignment.course.course_name }}</p>
+        <p><strong>Program:</strong> {{ assignment.course.program.program_name }}</p>
+        <p><strong>Semester:</strong> {{ assignment.course.semester }}</p>
+        <p><strong>Assigned Date:</strong> {{ assignment.assigned_date }}</p>
+    </div>
+
+    <div style="background:white; padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+        <h3 style="margin-top:0;">Enrolled Students</h3>
+
+        {% if enrollments %}
+        <table style="width:100%; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#E2E8F0;">
+                    <th style="padding:12px; text-align:left;">Student Name</th>
+                    <th style="padding:12px; text-align:left;">Email</th>
+                    <th style="padding:12px; text-align:left;">Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                    <td style="padding:12px;">{{ enrollment.student.student_name }}</td>
+                    <td style="padding:12px;">{{ enrollment.student.email }}</td>
+                    <td style="padding:12px;">{{ enrollment.student.phone }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#64748B;">No students are enrolled in this course yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

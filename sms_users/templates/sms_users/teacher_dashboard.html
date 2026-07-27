@@ -1,30 +1,64 @@
-{% extends 'sms_users/base.html' %}
+﻿{% extends 'sms_users/base.html' %}
 
 {% block title %}Teacher Dashboard{% endblock %}
 
 {% block content %}
 
-<section style="padding: 120px 60px 60px;">
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
 
-    <h1>Welcome, {{ teacher_name }}</h1>
-    <p>Manage your classes, attendance, and results.</p>
+    <div style="margin-bottom:40px;">
+        <h1 style="font-size:36px; color:#1E293B;">Teacher Dashboard</h1>
+        <p style="color:#64748B;">Manage your courses, attendance, and marks.</p>
+    </div>
 
-    <div class="cards" style="margin-top: 40px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:30px;">
 
-        <div class="card">
+        <!-- Profile -->
+        <a href="{% url 'teacher_profile' %}"
+           style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #6366F1;">
+
+            <div style="font-size:42px;">👤</div>
+            <h3>Profile</h3>
+            <p>View your personal details and qualifications.</p>
+
+        </a>
+
+        <!-- Courses (FIXED) -->
+        <a href="{% url 'teacher_courses' %}"
+           style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #10B981;">
+
+            <div style="font-size:42px;">📚</div>
             <h3>My Courses</h3>
-            <p>{{ course_count }} courses assigned</p>
-        </div>
 
-        <div class="card">
+            <h2 style="color:#10B981;">{{ total_courses|default:0 }}</h2>
+
+            <p>Courses assigned to you.</p>
+
+        </a>
+
+        <!-- Attendance -->
+        <a href="{% url 'teacher_attendance' %}"
+           style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #F59E0B;">
+
+            <div style="font-size:42px;">📅</div>
             <h3>Attendance</h3>
-            <p>Mark or update attendance.</p>
-        </div>
+            <p>Mark and view student attendance.</p>
 
-        <div class="card">
-            <h3>Results</h3>
-            <p>Publish or edit student results.</p>
-        </div>
+        </a>
+
+        <!-- Marks -->
+        <a href="{% url 'teacher_marks' %}"
+           style="text-decoration:none; background:#fff; padding:30px; border-radius:18px;
+           box-shadow:0 10px 25px rgba(0,0,0,0.08); border-left:6px solid #EF4444;">
+
+            <div style="font-size:42px;">📝</div>
+            <h3>Marks</h3>
+            <p>Enter and manage exam marks.</p>
+
+        </a>
 
     </div>
 

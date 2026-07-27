@@ -1,0 +1,21 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Delete Course{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <div style="max-width:520px; margin:0 auto; background:white; padding:32px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08); text-align:center;">
+        <h2 style="margin-bottom:20px; color:#EF4444;">Delete Course</h2>
+        <p style="margin-bottom:24px; color:#475569;">Are you sure you want to delete <strong>{{ course.course_code }} - {{ course.course_name }}</strong>? This action cannot be undone.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" style="background:#EF4444; color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:700; cursor:pointer; margin-bottom:16px;">Yes, Delete</button>
+        </form>
+
+        <a href="{% url 'course_list' %}" style="display:inline-block; color:#64748B; text-decoration:none;">Cancel</a>
+    </div>
+</section>
+
+{% endblock %}

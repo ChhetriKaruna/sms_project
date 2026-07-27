@@ -1,30 +1,86 @@
+<<<<<<< HEAD
 <h2>Role Based Login</h2>
+=======
+{% extends 'sms_users/base.html' %}
 
-    <form method="POST">
+{% block title %}{% if role %}{{ role }} Login{% else %}Login{% endif %}{% endblock %}
 
-        {% csrf_token %}
+{% block content %}
 
-        <input type="text"
-            name="username"
-            placeholder="Enter Username">
+<div class="login-page-wrapper">
+    <div class="login-box">
+>>>>>>> a8f52b0bb9616728397cd9372164bcc0f850de71
 
-        <br><br>
+        <a href="{% url 'home' %}" style="
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: #64748B;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            transition: color .2s;
+        " onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#64748B'">
+            &#8592; Back to Home
+        </a>
 
-        <input type="password"
-            name="password"
-            placeholder="Enter Password">
+        <!-- Role-specific heading -->
+        {% if role == 'Admin' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#128737;</div>
+            <h2>Admin Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Admin credentials are accepted here.</p>
+        {% elif role == 'Teacher' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#128104;&#8205;&#127979;</div>
+            <h2>Teacher Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Teacher credentials are accepted here.</p>
+        {% elif role == 'Student' %}
+            <div style="font-size:34px; margin-bottom:6px;">&#127891;</div>
+            <h2>Student Login</h2>
+            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Student credentials are accepted here.</p>
+        {% else %}
+            <h2>Role Based Login</h2>
+        {% endif %}
 
-        <br><br>
+        <form method="POST">
+            {% csrf_token %}
+            <!-- Carry the role through POST so validation works -->
+            <input type="hidden" name="role" value="{{ role }}">
 
-        <button type="submit" class="login-submit">
-            Login
-        </button>
+            <input type="text"
+                name="username"
+                placeholder="Enter Username"
+                autocomplete="username">
 
-    </form>
+            <br><br>
+
+            <input type="password"
+                name="password"
+                placeholder="Enter Password"
+                autocomplete="current-password">
+
+            <br><br>
+
+            <button type="submit" class="login-submit">
+                Login as {{ role|default:"User" }}
+            </button>
+        </form>
+
+        {% if error %}
+        <p style="color:#EF4444; margin-top:15px; font-weight:600; font-size:14px;">
+            {{ error }}
+        </p>
+        {% endif %}
+
+    </div>
 </div>
 
+<<<<<<< HEAD
 {% if error %}
 <p style="color:red;">
     {{ error }}
 </p>
 {% endif %}
+=======
+{% endblock %}
+>>>>>>> a8f52b0bb9616728397cd9372164bcc0f850de71

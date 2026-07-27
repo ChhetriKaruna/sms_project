@@ -1,0 +1,30 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Remove Course Assignment{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <div style="max-width:640px; margin:0 auto; background:white; padding:30px; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+
+        <h1 style="margin-bottom:20px; color:#1E293B;">Remove Course Assignment</h1>
+        <p style="margin-bottom:28px; color:#64748B;">Are you sure you want to remove this assignment from the selected course?</p>
+
+        <div style="background:#F8FAFC; border-radius:14px; padding:22px; margin-bottom:30px; border:1px solid #E2E8F0;">
+            <p style="margin:0; font-weight:600; color:#1E293B;">Teacher: {{ assignment.teacher.teacher_name }}</p>
+            <p style="margin:8px 0 0; color:#475569;">Course: {{ assignment.course.course_code }} - {{ assignment.course.course_name }}</p>
+            <p style="margin:8px 0 0; color:#475569;">Assigned: {{ assignment.assigned_date }}</p>
+        </div>
+
+        <form method="POST" style="display:flex; gap:12px; flex-wrap:wrap;">
+            {% csrf_token %}
+            <button type="submit" style="background:#EF4444; color:white; border:none; padding:14px 24px; border-radius:12px; font-weight:700; cursor:pointer;">Remove Assignment</button>
+            <a href="{% url 'teacher_assignment_list' %}" style="display:inline-flex; align-items:center; color:#64748B; text-decoration:none;">Cancel</a>
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

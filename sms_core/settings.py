@@ -69,6 +69,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sms_core.wsgi.application'
 
+# Expire session when the browser is closed (no persistent login)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = 3600  # also hard-expire after 1 hour of inactivity
+
+# Redirect unauthenticated users to the correct login page
+LOGIN_URL = '/login/'
+
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

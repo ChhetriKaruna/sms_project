@@ -9,9 +9,121 @@
 </head>
 <body>
 
-    {% block content %}
-    {% endblock %}
+{% if user.is_authenticated %}
+
+<!-- TOP NAVBAR -->
+<nav class="top-navbar">
+    <div class="navbar-brand">
+        <span class="navbar-logo">📚 SMS</span>
+        <span class="navbar-title">Student Management System</span>
+    </div>
+    <div class="navbar-right">
+        <span class="navbar-user">👤 {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="navbar-logout">Logout</a>
+    </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+
+    {% if user.groups.all.0.name == 'Admin' %}
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">Admin</div>
+        <a href="{% url 'admin_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+            <span>🏠</span> Dashboard
+        </a>
+        <a href="{% url 'student_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_list' %}active{% endif %}">
+            <span>🎓</span> Students
+        </a>
+        <a href="{% url 'teacher_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_list' %}active{% endif %}">
+            <span>👨‍🏫</span> Teachers
+        </a>
+        <a href="{% url 'course_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'course_list' %}active{% endif %}">
+            <span>📘</span> Courses
+        </a>
+        <a href="{% url 'enrollment_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'enrollment_list' %}active{% endif %}">
+            <span>📝</span> Student Enrollment
+        </a>
+        <a href="{% url 'teacher_assignment_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_assignment_list' %}active{% endif %}">
+            <span>🧑‍🏫</span> Assign Courses
+        </a>
+        <a href="{% url 'report_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'report_dashboard' %}active{% endif %}">
+            <span>📊</span> Reports
+        </a>
+    </div>
+
+    {% elif user.groups.all.0.name == 'Teacher' %}
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">Teacher</div>
+        <a href="{% url 'teacher_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_dashboard' %}active{% endif %}">
+            <span>🏠</span> Dashboard
+        </a>
+        <a href="{% url 'teacher_profile' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_profile' %}active{% endif %}">
+            <span>👤</span> My Profile
+        </a>
+        <a href="{% url 'teacher_courses' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_courses' %}active{% endif %}">
+            <span>📚</span> My Courses
+        </a>
+        <a href="{% url 'teacher_attendance' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_attendance' %}active{% endif %}">
+            <span>📅</span> Attendance
+        </a>
+        <a href="{% url 'teacher_marks' %}" class="sidebar-link {% if request.resolver_match.url_name == 'teacher_marks' %}active{% endif %}">
+            <span>📝</span> Marks
+        </a>
+    </div>
+
+    {% elif user.groups.all.0.name == 'Student' %}
+    <div class="sidebar-section">
+        <div class="sidebar-section-title">Student</div>
+        <a href="{% url 'student_dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+            <span>🏠</span> Dashboard
+        </a>
+        <a href="{% url 'student_profile_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_profile_page' %}active{% endif %}">
+            <span>👤</span> My Details
+        </a>
+        <a href="{% url 'student_courses_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_courses_page' %}active{% endif %}">
+            <span>📚</span> My Courses
+        </a>
+        <a href="{% url 'student_attendance_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_attendance_page' %}active{% endif %}">
+            <span>📅</span> Attendance
+        </a>
+        <a href="{% url 'student_marks_page' %}" class="sidebar-link {% if request.resolver_match.url_name == 'student_marks_page' %}active{% endif %}">
+            <span>🏅</span> Latest Results
+        </a>
+    </div>
+    {% endif %}
+
+</aside>
+
+<div class="main-content">
+{% endif %}
+
+<!-- Django messages (success / error / info) -->
+{% if messages %}
+<div style="padding:16px 30px 0;">
+    {% for message in messages %}
+    <div style="
+        padding:13px 18px; border-radius:10px; margin-bottom:10px;
+        font-weight:600; font-size:14px;
+        {% if 'success' in message.tags %}background:#D1FAE5; color:#065F46; border-left:4px solid #10B981;
+        {% elif 'error' in message.tags %}background:#FEE2E2; color:#991B1B; border-left:4px solid #EF4444;
+        {% else %}background:#DBEAFE; color:#1E40AF; border-left:4px solid #2563EB;{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+    {% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+</div>
+{% endif %}
 
     <script src="{% static 'sms_users/script.js' %}"></script>
+    <script>
+        // Mark this as an active browser session so home.html can detect browser restarts
+        sessionStorage.setItem('sms_active', '1');
+    </script>
 </body>
 </html>

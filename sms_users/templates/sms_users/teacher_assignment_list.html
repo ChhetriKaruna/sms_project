@@ -1,0 +1,66 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Assign Courses{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; flex-wrap:wrap; gap:15px;">
+        <div>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">Assign Courses</h1>
+            <p style="margin-top:8px; color:#64748B;">Manage teacher course assignments and assign teachers to courses.</p>
+        </div>
+
+        <a href="{% url 'add_teacher_assignment' %}"
+           style="background:linear-gradient(135deg,#10B981,#34D399); color:white; text-decoration:none; padding:12px 22px; border-radius:12px; font-weight:600; box-shadow:0 8px 20px rgba(16,185,129,.25); transition:.3s;"
+           onmouseover="this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.transform='translateY(0)'">
+            + Assign Teacher
+        </a>
+    </div>
+
+    {% if assignments %}
+    <div style="background:white; border-radius:18px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead style="background:linear-gradient(135deg,#2563EB,#3B82F6); color:white;">
+                <tr>
+                    <th style="padding:18px; text-align:center;">ID</th>
+                    <th style="padding:18px; text-align:center;">Teacher</th>
+                    <th style="padding:18px; text-align:center;">Course</th>
+                    <th style="padding:18px; text-align:center;">Program</th>
+                    <th style="padding:18px; text-align:center;">Semester</th>
+                    <th style="padding:18px; text-align:center;">Assigned Date</th>
+                    <th style="padding:18px; text-align:center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                    <td style="padding:16px; text-align:center;">{{ assignment.assign_id }}</td>
+                    <td style="padding:16px; font-weight:600; color:#1E293B;">{{ assignment.teacher.teacher_name }}</td>
+                    <td style="padding:16px;">{{ assignment.course.course_name }}</td>
+                    <td style="padding:16px; text-align:center;">{{ assignment.course.program.program_name }}</td>
+                    <td style="padding:16px; text-align:center;">{{ assignment.course.semester }}</td>
+                    <td style="padding:16px; text-align:center;">{{ assignment.assigned_date }}</td>
+                    <td style="padding:16px; text-align:center;">
+                        <a href="{% url 'delete_teacher_assignment' assignment.assign_id %}"
+                           style="text-decoration:none; color:#EF4444; font-weight:600;">
+                           Remove
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="background:white; padding:40px; text-align:center; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <h2>No teacher assignments found.</h2>
+        <p style="margin-top:12px; color:#64748B;">Create a new assignment to connect teachers with courses.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}
