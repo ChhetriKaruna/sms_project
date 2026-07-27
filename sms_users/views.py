@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
+from .models import Student, Program, Semester
 
 
 # HOME PAGE
@@ -92,3 +93,67 @@ def student_dashboard(request):
         return HttpResponse("Access Denied")
 
     return render(request, 'sms_users/student_dashboard.html')
+
+def add_student(request):
+    programs = Program.objects.all()
+    semesters = Semester.objects.all()
+    
+    if request.method == 'POST':
+        student_name = request.POST.get('student_name')
+        gender = request.POST.get('gender')
+        dob = request.POST.get('dob')  
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        address = request.POST.get('address')
+        program_id = request.POST.get('program')
+        semester_id = request.POST.get('semester')
+
+        Student.objects.create(
+            student_name=student_name,
+            gender=gender,
+            dob=dob,
+            email=email,
+            phone=phone,
+            address=address,
+            program_id=program_id,
+            semester_id=semester_id,
+        )
+        return redirect('admin_dashboard')
+    
+    return render (request, 'sms_users/add_student.html', {'programs': programs, 'semesters': semesters})
+
+
+def student_list(request):
+    students = Student.objects.all()
+    return render(request, 'sms_users/student_list.html', {'students': students})
+
+
+def edit_student(request, student_id):
+    student = Student.objects.get(student_id=student_id)
+    programs = Program.objects.all()
+    semesters = Semester.objects.all()
+
+    if request.method == 'POST':
+        student.student_name = request.POST.get('student_name')
+        student.gender = request.POST.get('gender')
+        student.dob = request.POST.get('dob')
+        student.email = request.POST.get('email')
+        student.phone = request.POST.get('phone')
+        student.address = request.POST.get('address')
+        student.program_id = request.POST.get('program')
+        student.semester_id = request.POST.get('semester')
+        student.save()
+        return redirect('student_list')
+    
+    return render(request, 'sms_users/edit_student.html', {'student': student, 'programs': programs, 'semesters': semesters})
+
+
+
+def delete_student(request, student_id):
+    student = Student.objects.get(student_id=student_id)
+    
+    if request.method == 'POST':
+        student.delete()
+        return redirect('student_list')
+    
+    return render(request, 'sms_users/delete_student.html', {'student': student})

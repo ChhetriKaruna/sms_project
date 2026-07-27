@@ -1,162 +1,30 @@
-<!-- <h2>Role Based Login</h2>
-
-<form method="POST">
-
-    {% csrf_token %}
-
-    <input type="text"
-           name="username"
-           placeholder="Enter Username">
-
-    <br><br>
-
-    <input type="password"
-           name="password"
-           placeholder="Enter Password">
-
-    <br><br>
-
-    <button type="submit">
-        Login
-    </button>
-
-</form>
-
-{% if error %}
-<p style="color:red;">
-    {{ error }}
-</p>
-{% endif %} -->
-
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Role Based Login</title>
-
-    <style>
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial, sans-serif;
-        }
-
-        body{
-            height:100vh;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            background:linear-gradient(
-                135deg,
-                #2563eb,
-                #7c3aed
-            );
-        }
-
-        .login-container{
-            width:380px;
-            background:#fff;
-            padding:40px;
-            border-radius:15px;
-            box-shadow:0 10px 30px rgba(0,0,0,.2);
-        }
-
-        .login-container h2{
-            text-align:center;
-            margin-bottom:25px;
-            color:#333;
-        }
-
-        .input-group{
-            margin-bottom:18px;
-        }
-
-        .input-group input{
-            width:100%;
-            padding:12px;
-            border:1px solid #ccc;
-            border-radius:8px;
-            outline:none;
-            transition:.3s;
-        }
-
-        .input-group input:focus{
-            border-color:#2563eb;
-            box-shadow:0 0 8px rgba(37,99,235,.3);
-        }
-
-        .login-btn{
-            width:100%;
-            padding:12px;
-            border:none;
-            border-radius:8px;
-            background:#2563eb;
-            color:white;
-            font-size:16px;
-            cursor:pointer;
-            transition:.3s;
-        }
-
-        .login-btn:hover{
-            background:#1d4ed8;
-        }
-
-        .error{
-            margin-top:15px;
-            text-align:center;
-            color:red;
-            font-size:14px;
-        }
-
-    </style>
-
-</head>
-
-<body>
-
-<div class="login-container">
-
-    <h2>Role Based Login</h2>
+<h2>Role Based Login</h2>
 
     <form method="POST">
 
         {% csrf_token %}
 
-        <div class="input-group">
-            <input
-                type="text"
-                name="username"
-                placeholder="Enter Username"
-                required>
-        </div>
+        <input type="text"
+            name="username"
+            placeholder="Enter Username">
 
-        <div class="input-group">
-            <input
-                type="password"
-                name="password"
-                placeholder="Enter Password"
-                required>
-        </div>
+        <br><br>
 
-        <button
-            type="submit"
-            class="login-btn">
+        <input type="password"
+            name="password"
+            placeholder="Enter Password">
+
+        <br><br>
+
+        <button type="submit" class="login-submit">
             Login
         </button>
 
     </form>
-
-    {% if error %}
-        <p class="error">
-            {{ error }}
-        </p>
-    {% endif %}
-
 </div>
 
-</body>
-</html>
+{% if error %}
+<p style="color:red;">
+    {{ error }}
+</p>
+{% endif %}
