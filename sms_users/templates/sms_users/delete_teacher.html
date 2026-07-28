@@ -1,0 +1,41 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Delete Teacher{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px;">
+
+    <div class="login-box" style="max-width:500px; margin:auto; text-align:center;">
+
+        <h2 style="color:red;">Delete Teacher</h2>
+
+        <p style="margin:20px 0;">
+            Are you sure you want to delete
+            <strong>{{ teacher.teacher_name }}</strong>?
+            This cannot be undone.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <button
+                type="submit"
+                class="login-submit"
+                style="background:red; margin-bottom:12px;">
+
+                Yes, Delete
+
+            </button>
+
+        </form>
+
+        <a href="{% url 'teacher_list' %}" style="color:#64748B;">
+            Cancel
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

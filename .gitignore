@@ -1,0 +1,48 @@
+# Database
+db.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pycache
+
+# Django migrations cache
+*/__pycache__/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Django static/media files
+/static/
+/media/
+staticfiles/
+
+# Django secret key / local settings
+sms_core/local_settings.py
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Pip
+get-pip.py
+

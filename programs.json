@@ -1,0 +1,16 @@
+[
+{
+  "model": "sms_users.program",
+  "pk": 1,
+  "fields": {
+    "program_name": "BICTE"
+  }
+},
+{
+  "model": "sms_users.program",
+  "pk": 2,
+  "fields": {
+    "program_name": "BBA"
+  }
+}
+]

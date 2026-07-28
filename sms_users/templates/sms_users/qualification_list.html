@@ -1,0 +1,149 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Qualifications{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px;">
+
+        <div>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">
+                Qualifications
+            </h1>
+
+            <p style="margin-top:8px; color:#64748B;">
+                Teacher :
+                <strong>{{ teacher.teacher_name }}</strong>
+            </p>
+        </div>
+
+        <!-- ADD QUALIFICATION -->
+        <a href="{% url 'add_qualification' teacher.teacher_id %}"
+           style="
+            background:linear-gradient(135deg,#10B981,#34D399);
+            color:white;
+            text-decoration:none;
+            padding:12px 22px;
+            border-radius:12px;
+            font-weight:600;
+            box-shadow:0 8px 20px rgba(16,185,129,.25);">
+
+            + Add Qualification
+        </a>
+
+    </div>
+
+    <!-- TABLE -->
+    <div style="
+        background:white;
+        border-radius:18px;
+        overflow:hidden;
+        box-shadow:0 12px 30px rgba(0,0,0,.08);
+    ">
+
+        <table style="width:100%; border-collapse:collapse;">
+
+            <thead style="background:linear-gradient(135deg,#10B981,#14B8A6); color:white;">
+
+                <tr>
+                    <th style="padding:18px;">Degree</th>
+                    <th style="padding:18px;">Faculty</th>
+                    <th style="padding:18px;">Institution</th>
+                    <th style="padding:18px;">Obtained Year</th>
+                    <th style="padding:18px;">GPA</th>
+                    <th style="padding:18px;">Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for qualification in qualifications %}
+
+                <tr style="border-bottom:1px solid #E2E8F0;">
+
+                    <td style="padding:16px;">
+                        {{ qualification.degree_name }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ qualification.faculty }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ qualification.institution }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ qualification.obtained_year }}
+                    </td>
+
+                    <td style="padding:16px;">
+                        {{ qualification.gpa }}
+                    </td>
+
+                    <td style="padding:16px;">
+
+                        <!-- EDIT (FIXED URL) -->
+                        <a href="{% url 'edit_qualification' qualification.qualification_id %}"
+                           style="
+                           text-decoration:none;
+                           color:#2563EB;
+                           font-weight:600;
+                           margin-right:15px;">
+                            ✏️ Edit
+                        </a>
+
+                        <!-- DELETE (OPTIONAL FOR NOW - CAN ADD LATER VIEW) -->
+                        <a href="{% url 'delete_qualification' qualification.qualification_id %}"
+                           style="
+                           text-decoration:none;
+                           color:#EF4444;
+                           font-weight:600;">
+                            🗑 Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6"
+                        style="
+                        padding:35px;
+                        text-align:center;
+                        color:#64748B;">
+                        No qualifications added yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- BACK BUTTON -->
+    <div style="margin-top:30px;">
+
+        <a href="{% url 'teacher_list' %}"
+           style="
+           text-decoration:none;
+           color:#2563EB;
+           font-weight:600;">
+
+            ← Back to Teachers
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

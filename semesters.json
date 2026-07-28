@@ -1,0 +1,130 @@
+[
+{
+  "model": "sms_users.semester",
+  "pk": 1,
+  "fields": {
+    "semester_no": 1,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 2,
+  "fields": {
+    "semester_no": 2,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 3,
+  "fields": {
+    "semester_no": 3,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 4,
+  "fields": {
+    "semester_no": 4,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 5,
+  "fields": {
+    "semester_no": 5,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 6,
+  "fields": {
+    "semester_no": 6,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 7,
+  "fields": {
+    "semester_no": 7,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 8,
+  "fields": {
+    "semester_no": 8,
+    "program": 1
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 9,
+  "fields": {
+    "semester_no": 1,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 10,
+  "fields": {
+    "semester_no": 2,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 11,
+  "fields": {
+    "semester_no": 3,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 12,
+  "fields": {
+    "semester_no": 4,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 13,
+  "fields": {
+    "semester_no": 5,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 14,
+  "fields": {
+    "semester_no": 6,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 15,
+  "fields": {
+    "semester_no": 7,
+    "program": 2
+  }
+},
+{
+  "model": "sms_users.semester",
+  "pk": 16,
+  "fields": {
+    "semester_no": 8,
+    "program": 2
+  }
+}
+]

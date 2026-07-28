@@ -1,0 +1,84 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Courses{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; flex-wrap:wrap; gap:15px;">
+        <div>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">All Courses</h1>
+            <p style="margin-top:8px; color:#64748B;">View and manage the course catalog for your programs and semesters.</p>
+        </div>
+
+        <a href="{% url 'add_course' %}"
+           style="background:linear-gradient(135deg,#2563EB,#3B82F6); color:white; text-decoration:none; padding:12px 22px; border-radius:12px; font-weight:600; box-shadow:0 8px 20px rgba(37,99,235,.25); transition:.3s;"
+           onmouseover="this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.transform='translateY(0)';">
+            + Add Course
+        </a>
+    </div>
+
+    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:30px;">
+        <form method="get" style="display:flex; flex-wrap:wrap; gap:12px; width:100%; align-items:flex-end;">
+            <input type="text" name="q" placeholder="Search by code or name" value="{{ q }}" style="flex:1; min-width:220px; padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff;">
+
+            <select name="program" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;">
+                <option value="">All Programs</option>
+                {% for program in programs %}
+                <option value="{{ program.program_id }}" {% if selected_program == program.program_id|stringformat:'s' %}selected{% endif %}>{{ program.program_name }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="semester" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;">
+                <option value="">All Semesters</option>
+                {% for semester in semesters %}
+                <option value="{{ semester.semester_id }}" {% if selected_semester == semester.semester_id|stringformat:'s' %}selected{% endif %}>Semester {{ semester.semester_no }} - {{ semester.program.program_name }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" style="background:#2563EB; color:white; border:none; padding:14px 22px; border-radius:12px; font-weight:700; cursor:pointer;">Filter</button>
+        </form>
+    </div>
+
+    {% if courses %}
+    <div style="background:white; border-radius:18px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead style="background:linear-gradient(135deg,#2563EB,#3B82F6); color:white;">
+                <tr>
+                    <th style="padding:18px; text-align:center;">ID</th>
+                    <th style="padding:18px; text-align:center;">Code</th>
+                    <th style="padding:18px; text-align:center;">Name</th>
+                    <th style="padding:18px; text-align:center;">Program</th>
+                    <th style="padding:18px; text-align:center;">Semester</th>
+                    <th style="padding:18px; text-align:center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                    <td style="padding:16px; text-align:center;">{{ course.course_id }}</td>
+                    <td style="padding:16px; text-align:center; font-weight:600; color:#1E293B;">{{ course.course_code }}</td>
+                    <td style="padding:16px;">{{ course.course_name }}</td>
+                    <td style="padding:16px; text-align:center;">{{ course.program.program_name }}</td>
+                    <td style="padding:16px; text-align:center;">Semester {{ course.semester.semester_no }}</td>
+                    <td style="padding:16px; text-align:center;">
+                        <a href="{% url 'edit_course' course.course_id %}" style="text-decoration:none; color:#2563EB; font-weight:600; margin-right:18px;">✏️ Edit</a>
+                        <a href="{% url 'delete_course' course.course_id %}" style="text-decoration:none; color:#EF4444; font-weight:600;">🗑 Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="background:white; padding:40px; text-align:center; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <h2>No courses match your search.</h2>
+        <p style="margin-top:12px; color:#64748B;">Try adjusting the filters or add a new course.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

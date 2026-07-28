@@ -1,0 +1,63 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Student Enrollment{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px; flex-wrap:wrap; gap:15px;">
+        <div>
+            <h1 style="margin:0; font-size:34px; color:#1E293B;">Student Enrollment</h1>
+            <p style="margin-top:8px; color:#64748B;">Manage student enrollment in courses across programs and semesters.</p>
+        </div>
+
+        <a href="{% url 'add_enrollment' %}"
+           style="background:linear-gradient(135deg,#F59E0B,#FBBF24); color:white; text-decoration:none; padding:12px 22px; border-radius:12px; font-weight:600; box-shadow:0 8px 20px rgba(245,158,11,.25); transition:.3s;"
+           onmouseover="this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.transform='translateY(0)';">
+            + Enroll Student
+        </a>
+    </div>
+
+    {% if enrollments %}
+    <div style="background:white; border-radius:18px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead style="background:linear-gradient(135deg,#F59E0B,#FBBF24); color:white;">
+                <tr>
+                    <th style="padding:18px; text-align:center;">ID</th>
+                    <th style="padding:18px; text-align:center;">Student</th>
+                    <th style="padding:18px; text-align:center;">Course</th>
+                    <th style="padding:18px; text-align:center;">Program</th>
+                    <th style="padding:18px; text-align:center;">Semester</th>
+                    <th style="padding:18px; text-align:center;">Enroll Date</th>
+                    <th style="padding:18px; text-align:center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr style="border-bottom:1px solid #E2E8F0;">
+                    <td style="padding:16px; text-align:center;">{{ enrollment.enroll_id }}</td>
+                    <td style="padding:16px; font-weight:600; color:#1E293B;">{{ enrollment.student.student_name }}</td>
+                    <td style="padding:16px;">{{ enrollment.course.course_name }}</td>
+                    <td style="padding:16px; text-align:center;">{{ enrollment.course.program.program_name }}</td>
+                    <td style="padding:16px; text-align:center;">Semester {{ enrollment.course.semester.semester_no }}</td>
+                    <td style="padding:16px; text-align:center;">{{ enrollment.enroll_date }}</td>
+                    <td style="padding:16px; text-align:center;">
+                        <a href="{% url 'delete_enrollment' enrollment.enroll_id %}"
+                           style="text-decoration:none; color:#EF4444; font-weight:600;">Remove</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="background:white; padding:40px; text-align:center; border-radius:18px; box-shadow:0 12px 30px rgba(0,0,0,.08);">
+        <h2>No enrollments found.</h2>
+        <p style="margin-top:12px; color:#64748B;">Use the button above to enroll a student into a course.</p>
+    </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

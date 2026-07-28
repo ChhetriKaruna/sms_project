@@ -1,0 +1,51 @@
+﻿{% extends 'sms_users/base.html' %}
+
+{% block title %}Teacher Profile{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <h1 style="color:#1E293B; margin-bottom:30px;">
+        👤 Teacher Profile
+    </h1>
+
+    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:30px;">
+
+        <h3 style="color:#1E293B;">Personal Information</h3>
+        <hr>
+
+        <p><b>Name:</b> {{ teacher.teacher_name }}</p>
+        <p><b>Email:</b> {{ teacher.email }}</p>
+        <p><b>Phone:</b> {{ teacher.phone }}</p>
+        <p><b>Gender:</b> {{ teacher.gender }}</p>
+        <p><b>DOB:</b> {{ teacher.dob }}</p>
+        <p><b>Address:</b> {{ teacher.address }}</p>
+
+    </div>
+
+    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#1E293B;">
+            Qualifications ({{ qualifications|length }})
+        </h3>
+
+        <hr>
+
+        {% for q in qualifications %}
+            <div style="padding:15px; border-bottom:1px solid #eee;">
+                <p><b>Degree:</b> {{ q.degree_name }}</p>
+                <p><b>Faculty:</b> {{ q.faculty }}</p>
+                <p><b>Institution:</b> {{ q.institution }}</p>
+                <p><b>Year:</b> {{ q.obtained_year }}</p>
+                <p><b>GPA:</b> {{ q.gpa }}</p>
+            </div>
+        {% empty %}
+            <p>No qualifications added.</p>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,30 @@
+[
+{
+  "model": "sms_users.student",
+  "pk": 1,
+  "fields": {
+    "student_name": "Milan B.K",
+    "gender": "M",
+    "dob": "2001-05-02",
+    "email": "bicte33@gmail.com",
+    "phone": "9748777277",
+    "address": "Ramgram-3",
+    "program": 1,
+    "semester": 7
+  }
+},
+{
+  "model": "sms_users.student",
+  "pk": 2,
+  "fields": {
+    "student_name": "Kanchan Thapa",
+    "gender": "F",
+    "dob": "2004-06-01",
+    "email": "thapakanchan@gmail.com",
+    "phone": "9865321245",
+    "address": "sunwal",
+    "program": 1,
+    "semester": 7
+  }
+}
+]

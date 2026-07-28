@@ -1,0 +1,141 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Edit Qualification{% endblock %}
+
+{% block content %}
+
+<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+
+    <h1 style="margin-bottom:8px; color:#1E293B;">
+        Edit Qualification
+    </h1>
+
+    <p style="color:#64748B; margin-bottom:35px;">
+        Teacher :
+        <strong>{{ qualification.teacher.teacher_name }}</strong>
+    </p>
+
+    <div style="
+        max-width:650px;
+        background:white;
+        padding:35px;
+        border-radius:18px;
+        box-shadow:0 12px 30px rgba(0,0,0,.08);
+    ">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <label style="font-weight:600;">Degree Name</label>
+
+            <input
+                type="text"
+                name="degree_name"
+                value="{{ qualification.degree_name }}"
+                required
+                style="
+                    width:100%;
+                    padding:14px;
+                    margin:10px 0 20px;
+                    border:1px solid #CBD5E1;
+                    border-radius:10px;
+                ">
+
+            <label style="font-weight:600;">Faculty</label>
+
+            <input
+                type="text"
+                name="faculty"
+                value="{{ qualification.faculty }}"
+                required
+                style="
+                    width:100%;
+                    padding:14px;
+                    margin:10px 0 20px;
+                    border:1px solid #CBD5E1;
+                    border-radius:10px;
+                ">
+
+            <label style="font-weight:600;">Institution</label>
+
+            <input
+                type="text"
+                name="institution"
+                value="{{ qualification.institution }}"
+                required
+                style="
+                    width:100%;
+                    padding:14px;
+                    margin:10px 0 20px;
+                    border:1px solid #CBD5E1;
+                    border-radius:10px;
+                ">
+
+            <label style="font-weight:600;">Obtained Year</label>
+
+            <input
+                type="number"
+                name="obtained_year"
+                value="{{ qualification.obtained_year }}"
+                required
+                min="1950"
+                max="2100"
+                style="
+                    width:100%;
+                    padding:14px;
+                    margin:10px 0 20px;
+                    border:1px solid #CBD5E1;
+                    border-radius:10px;
+                ">
+
+            <label style="font-weight:600;">GPA</label>
+
+            <input
+                type="text"
+                name="gpa"
+                value="{{ qualification.gpa }}"
+                style="
+                    width:100%;
+                    padding:14px;
+                    margin:10px 0 25px;
+                    border:1px solid #CBD5E1;
+                    border-radius:10px;
+                ">
+
+            <button
+                type="submit"
+                style="
+                    background:linear-gradient(135deg,#2563EB,#3B82F6);
+                    color:white;
+                    border:none;
+                    padding:14px 28px;
+                    border-radius:12px;
+                    cursor:pointer;
+                    font-size:16px;
+                    font-weight:600;
+                ">
+
+                Update Qualification
+
+            </button>
+
+            <a href="{% url 'qualification_list' qualification.teacher.teacher_id %}"
+               style="
+                margin-left:18px;
+                text-decoration:none;
+                color:#64748B;
+                font-weight:600;
+               ">
+
+                Cancel
+
+            </a>
+
+        </form>
+
+    </div>
+
+</section>
+
+{% endblock %}

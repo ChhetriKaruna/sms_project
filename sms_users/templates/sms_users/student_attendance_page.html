@@ -1,0 +1,101 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+
+<div style="background:linear-gradient(135deg,#2563EB,#06B6D4);padding:32px 40px;">
+    <div style="font-size:13px;color:rgba(255,255,255,.75);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Student Portal</div>
+    <h1 style="color:#fff;font-size:26px;font-weight:700;margin-bottom:10px;">&#128197; Attendance</h1>
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <span style="font-size:40px;font-weight:800;color:#fff;">{{ overall_display }}</span>
+        <div>
+            <div style="font-size:13px;color:rgba(255,255,255,.8);margin-bottom:6px;">Overall Attendance Rate</div>
+            <div style="width:220px;height:8px;background:rgba(255,255,255,.3);border-radius:4px;">
+                <div style="height:8px;border-radius:4px;background:#fff;width:{{ overall_display }};"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section style="padding:30px 40px;">
+    {% if attendance_by_course %}
+        {% for item in attendance_by_course %}
+        <div class="card" style="margin-bottom:24px;padding:0;overflow:hidden;">
+            <div style="padding:18px 24px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <div>
+                    <span style="display:inline-block;padding:3px 10px;background:#DBEAFE;color:#1E40AF;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:4px;">{{ item.course.course_code }}</span>
+                    <h3 style="font-size:15px;color:#1E293B;margin:0;">{{ item.course.course_name }}</h3>
+                </div>
+                <span style="padding:5px 16px;border-radius:20px;font-weight:700;font-size:14px;background:#D1FAE5;color:#065F46;">{{ item.percent }}</span>
+            </div>
+            <div style="padding:20px 24px;">
+                <div style="width:100%;height:10px;background:#F1F5F9;border-radius:5px;overflow:hidden;margin-bottom:18px;">
+                    <div style="height:10px;border-radius:5px;background:linear-gradient(90deg,#10B981,#06B6D4);width:{{ item.percent }};"></div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+                    <div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:#F8FAFC;border-radius:10px;">
+                        <div style="font-size:20px;font-weight:700;color:#1E293B;">{{ item.total }}</div>
+                        <div style="font-size:11px;color:#94A3B8;margin-top:2px;">Total</div>
+                    </div>
+                    <div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:#ECFDF5;border-radius:10px;">
+                        <div style="font-size:20px;font-weight:700;color:#10B981;">{{ item.present }}</div>
+                        <div style="font-size:11px;color:#6EE7B7;margin-top:2px;">Present</div>
+                    </div>
+                    <div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:#FEF2F2;border-radius:10px;">
+                        <div style="font-size:20px;font-weight:700;color:#EF4444;">{{ item.absent }}</div>
+                        <div style="font-size:11px;color:#FCA5A5;margin-top:2px;">Absent</div>
+                    </div>
+                    <div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:#FFFBEB;border-radius:10px;">
+                        <div style="font-size:20px;font-weight:700;color:#F59E0B;">{{ item.late }}</div>
+                        <div style="font-size:11px;color:#FCD34D;margin-top:2px;">Late</div>
+                    </div>
+                    <div style="flex:1;min-width:70px;text-align:center;padding:10px 8px;background:#F5F3FF;border-radius:10px;">
+                        <div style="font-size:20px;font-weight:700;color:#7C3AED;">{{ item.leave }}</div>
+                        <div style="font-size:11px;color:#C4B5FD;margin-top:2px;">Leave</div>
+                    </div>
+                </div>
+                {% if item.records %}
+                <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                    <thead>
+                        <tr style="background:#F8FAFC;">
+                            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;color:#64748B;font-weight:600;">Date</th>
+                            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;color:#64748B;font-weight:600;">Status</th>
+                            <th style="padding:8px 12px;text-align:left;border-bottom:2px solid #E2E8F0;color:#64748B;font-weight:600;">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in item.records %}
+                        <tr style="border-bottom:1px solid #F1F5F9;">
+                            <td style="padding:8px 12px;color:#475569;">{{ rec.att_date }}</td>
+                            <td style="padding:8px 12px;">
+                                {% if rec.status == 'P' %}
+                                <span style="padding:3px 10px;background:#ECFDF5;color:#065F46;border-radius:20px;font-size:12px;font-weight:600;">&#10004; Present</span>
+                                {% elif rec.status == 'A' %}
+                                <span style="padding:3px 10px;background:#FEF2F2;color:#991B1B;border-radius:20px;font-size:12px;font-weight:600;">&#10006; Absent</span>
+                                {% elif rec.status == 'LT' %}
+                                <span style="padding:3px 10px;background:#FFFBEB;color:#92400E;border-radius:20px;font-size:12px;font-weight:600;">&#9200; Late</span>
+                                {% else %}
+                                <span style="padding:3px 10px;background:#F5F3FF;color:#5B21B6;border-radius:20px;font-size:12px;font-weight:600;">Leave</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding:8px 12px;color:#94A3B8;font-size:12px;">{{ rec.remarks|default:"&mdash;" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:#94A3B8;font-size:13px;font-style:italic;">No attendance records yet.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="card" style="text-align:center;padding:48px;">
+        <div style="font-size:48px;margin-bottom:16px;">&#128301;</div>
+        <h3 style="color:#475569;margin-bottom:8px;">No Records Found</h3>
+        <p style="color:#94A3B8;font-size:14px;">No attendance records have been entered yet.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

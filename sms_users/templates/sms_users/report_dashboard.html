@@ -1,0 +1,66 @@
+{% extends 'sms_users/base.html' %}
+
+{% block content %}
+
+<div style="padding:30px 40px; background:#f8fafc; min-height:100vh;">
+
+    <h1 style="margin-bottom:30px;">📊 Report Dashboard</h1>
+
+    <!-- TOP CARDS -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px;">
+
+        <div style="background:#fff; padding:20px; border-radius:12px;">
+            <h3>👨‍🏫 Teachers</h3>
+            <h2>{{ total_teachers }}</h2>
+        </div>
+
+        <div style="background:#fff; padding:20px; border-radius:12px;">
+            <h3>🎓 Students</h3>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div style="background:#fff; padding:20px; border-radius:12px;">
+            <h3>📚 Qualifications</h3>
+            <h2>{{ total_qualifications }}</h2>
+        </div>
+
+        <div style="background:#fff; padding:20px; border-radius:12px;">
+            <h3>⚠ No Qualification Teachers</h3>
+            <h2>{{ no_qualification_teachers }}</h2>
+        </div>
+
+    </div>
+
+    <!-- TEACHERS -->
+    <div style="margin-top:40px; background:#fff; padding:20px; border-radius:12px;">
+        <h2>👨‍🏫 Teachers</h2>
+
+        <p>Male: {{ male_teachers }}</p>
+        <div style="background:#e5e7eb; height:10px;">
+            <div style="background:#3b82f6; height:10px; width:{{ male_teacher_percent }}%;"></div>
+        </div>
+
+        <p>Female: {{ female_teachers }}</p>
+        <div style="background:#e5e7eb; height:10px;">
+            <div style="background:#ec4899; height:10px; width:{{ female_teacher_percent }}%;"></div>
+        </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div style="margin-top:20px; background:#fff; padding:20px; border-radius:12px;">
+        <h2>🎓 Students</h2>
+
+        <p>Male: {{ male_students }}</p>
+        <div style="background:#e5e7eb; height:10px;">
+            <div style="background:#10b981; height:10px; width:{{ male_student_percent }}%;"></div>
+        </div>
+
+        <p>Female: {{ female_students }}</p>
+        <div style="background:#e5e7eb; height:10px;">
+            <div style="background:#f59e0b; height:10px; width:{{ female_student_percent }}%;"></div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
