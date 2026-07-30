@@ -21,6 +21,7 @@ from .models import (
     Attendance,
     TeacherAssignment,
     Marks,
+    Promotion,
 )
 from .forms import CourseForm, EnrollmentForm, CreateAccountForm, ResetPasswordForm
 # HOME PAGE
@@ -1467,3 +1468,97 @@ def toggle_teacher_account(request, teacher_id):
         messages.success(request, f"Account for {teacher.teacher_name} has been {state}.")
 
     return redirect('teacher_list')
+
+
+@login_required
+def promote_student(request, student_id):
+    """Admin promotes a student to the next semester within the same program."""
+    if not request.user.groups.filter(name='Admin').exists():
+        return HttpResponse("Access Denied")
+
+    student = get_object_or_404(Student, student_id=student_id)
+    current_sem = student.semester
+
+    # Find the next semester: same program, next semester number
+    next_sem = (
+        Semester.objects
+        .filter(program=student.program, semester_no=current_sem.semester_no + 1)
+        .first()
+    )
+
+    if next_sem is None:
+        messages.error(
+            request,
+            f"{student.student_name} is already in the final semester "
+            f"(Semester {current_sem.semester_no}) of {student.program.program_name}. "
+            "No further promotion is possible."
+        )
+        return redirect('student_list')
+
+    # All courses available in the next semester for this program
+    new_courses = Course.objects.filter(program=student.program, semester=next_sem)
+
+    if request.method == 'POST':
+        remarks = request.POST.get('remarks', '').strip()
+        selected_course_ids = request.POST.getlist('courses')
+
+        if not selected_course_ids:
+            messages.error(request, 'Please select at least one course to enroll in.')
+            return render(request, 'sms_users/promote_student.html', {
+                'student':     student,
+                'current_sem': current_sem,
+                'next_sem':    next_sem,
+                'new_courses': new_courses,
+            })
+
+        # Server-side guard: only allow courses that belong to this program & semester
+        valid_courses = Course.objects.filter(
+            pk__in=selected_course_ids,
+            program=student.program,
+            semester=next_sem,
+        )
+        if valid_courses.count() != len(selected_course_ids):
+            messages.error(request, 'One or more selected courses are invalid. Promotion rejected.')
+            return render(request, 'sms_users/promote_student.html', {
+                'student':     student,
+                'current_sem': current_sem,
+                'next_sem':    next_sem,
+                'new_courses': new_courses,
+            })
+
+        # 1. Record promotion history
+        Promotion.objects.create(
+            student=student,
+            from_sem=current_sem,
+            to_sem=next_sem,
+            remarks=remarks or None,
+        )
+
+        # 2. Advance student's current semester
+        student.semester = next_sem
+        student.save()
+
+        # 3. Enroll only in the admin-selected courses
+        enrolled_count = 0
+        for course in valid_courses:
+            _, created = Enrollment.objects.get_or_create(
+                student=student,
+                course=course,
+                defaults={'enroll_date': date.today()},
+            )
+            if created:
+                enrolled_count += 1
+
+        messages.success(
+            request,
+            f"{student.student_name} promoted to Semester {next_sem.semester_no} "
+            f"and enrolled in {enrolled_count} course(s)."
+        )
+        return redirect('student_list')
+
+    return render(request, 'sms_users/promote_student.html', {
+        'student':     student,
+        'current_sem': current_sem,
+        'next_sem':    next_sem,
+        'new_courses': new_courses,
+    })

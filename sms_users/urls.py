@@ -99,7 +99,8 @@ path('assignments/', views.teacher_assignment_list, name='teacher_assignment_lis
 path('assignments/add/', views.add_teacher_assignment, name='add_teacher_assignment'),
 path('assignments/delete/<int:assignment_id>/', views.delete_teacher_assignment, name='delete_teacher_assignment'),
 # ------ STUDENT ACCOUNT MANAGEMENT ------
-path('students/<int:student_id>/create-account/', views.create_student_account, name='create_student_account'),
+path('students/<int:student_id>/promote/', views.promote_student, name='promote_student'),
+    path('students/<int:student_id>/create-account/', views.create_student_account, name='create_student_account'),
 path('students/<int:student_id>/reset-password/', views.reset_student_password, name='reset_student_password'),
 path('students/<int:student_id>/toggle-account/', views.toggle_student_account, name='toggle_student_account'),
 
