@@ -1,0 +1,149 @@
+{% extends 'sms_users/base.html' %}
+
+{% block title %}Promote Student{% endblock %}
+
+{% block content %}
+<section style="padding:40px; background:#F8FAFC; min-height:100vh;">
+
+    <!-- Header -->
+    <div style="margin-bottom:30px;">
+        <h1 style="margin:0; font-size:30px; color:#1E293B;">🎓 Promote Student</h1>
+        <p style="margin-top:6px; color:#64748B;">
+            Review the promotion details and confirm to advance the student to the next semester.
+        </p>
+    </div>
+
+    <!-- Student Info Card -->
+    <div style="background:white; border-radius:16px; padding:28px 32px;
+                box-shadow:0 8px 24px rgba(0,0,0,.07); max-width:700px; margin-bottom:24px;">
+
+        <h2 style="margin:0 0 20px; font-size:18px; color:#1E293B;">Student Details</h2>
+
+        <table style="width:100%; border-collapse:collapse; font-size:15px;">
+            <tr>
+                <td style="padding:8px 0; color:#64748B; width:180px;">Name</td>
+                <td style="padding:8px 0; font-weight:600; color:#1E293B;">{{ student.student_name }}</td>
+            </tr>
+            <tr>
+                <td style="padding:8px 0; color:#64748B;">Program</td>
+                <td style="padding:8px 0; font-weight:600; color:#1E293B;">{{ student.program.program_name }}</td>
+            </tr>
+            <tr>
+                <td style="padding:8px 0; color:#64748B;">Current Semester</td>
+                <td style="padding:8px 0;">
+                    <span style="background:#FEF3C7; color:#D97706; padding:4px 12px;
+                                 border-radius:20px; font-weight:700; font-size:13px;">
+                        Semester {{ current_sem.semester_no }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding:8px 0; color:#64748B;">Promote To</td>
+                <td style="padding:8px 0;">
+                    <span style="background:#D1FAE5; color:#065F46; padding:4px 12px;
+                                 border-radius:20px; font-weight:700; font-size:13px;">
+                        Semester {{ next_sem.semester_no }}
+                    </span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Confirmation Form (courses + remarks + submit) -->
+    <div style="background:white; border-radius:16px; padding:28px 32px;
+                box-shadow:0 8px 24px rgba(0,0,0,.07); max-width:700px;">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Course selection -->
+            <div style="margin-bottom:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h2 style="margin:0; font-size:18px; color:#1E293B;">
+                        Select Courses for Semester {{ next_sem.semester_no }}
+                    </h2>
+                    {% if new_courses %}
+                    <div style="display:flex; gap:10px;">
+                        <button type="button" onclick="toggleAll(true)"
+                                style="font-size:12px; padding:5px 12px; border-radius:8px; border:1.5px solid #2563EB;
+                                       background:white; color:#2563EB; cursor:pointer; font-weight:600;">
+                            Select All
+                        </button>
+                        <button type="button" onclick="toggleAll(false)"
+                                style="font-size:12px; padding:5px 12px; border-radius:8px; border:1.5px solid #94A3B8;
+                                       background:white; color:#64748B; cursor:pointer; font-weight:600;">
+                            Deselect All
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if new_courses %}
+                    <div style="border:1.5px solid #E2E8F0; border-radius:12px; overflow:hidden;">
+                        {% for course in new_courses %}
+                        <label style="display:flex; align-items:center; gap:14px; padding:12px 16px;
+                                      cursor:pointer; transition:.15s; border-bottom:1px solid #F1F5F9;"
+                               onmouseover="this.style.background='#F8FAFC'"
+                               onmouseout="this.style.background='white'">
+                            <input type="checkbox" name="courses" value="{{ course.course_id }}"
+                                   checked
+                                   style="width:17px; height:17px; accent-color:#2563EB; cursor:pointer; flex-shrink:0;">
+                            <span>
+                                <span style="font-weight:700; color:#0369A1; font-size:13px;">{{ course.course_code }}</span>
+                                <span style="color:#1E293B; font-size:14px; margin-left:6px;">{{ course.course_name }}</span>
+                            </span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <p style="margin:8px 0 0; font-size:12px; color:#94A3B8;">
+                        Uncheck optional subjects the student is not taking.
+                    </p>
+                {% else %}
+                    <p style="color:#94A3B8; font-style:italic; margin:0; padding:14px;
+                               border:1.5px dashed #E2E8F0; border-radius:10px;">
+                        No courses defined for Semester {{ next_sem.semester_no }} yet.
+                        The student will be promoted without any course enrollment.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Remarks -->
+            <div style="margin-bottom:24px;">
+                <label style="display:block; font-weight:600; color:#1E293B; margin-bottom:8px;">
+                    Remarks <span style="color:#94A3B8; font-weight:400;">(optional)</span>
+                </label>
+                <textarea name="remarks" rows="3"
+                          placeholder="e.g. Passed all courses. Promoted to Semester {{ next_sem.semester_no }}."
+                          style="width:100%; padding:12px 14px; border:1.5px solid #E2E8F0; border-radius:10px;
+                                 font-size:14px; color:#1E293B; resize:vertical; box-sizing:border-box;
+                                 outline:none; transition:.2s;"
+                          onfocus="this.style.borderColor='#2563EB'"
+                          onblur="this.style.borderColor='#E2E8F0'"></textarea>
+            </div>
+
+            <div style="display:flex; gap:14px; align-items:center;">
+                <button type="submit"
+                        style="background:linear-gradient(135deg,#10B981,#059669); color:white;
+                               border:none; padding:13px 28px; border-radius:12px; font-size:15px;
+                               font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(16,185,129,.3);
+                               transition:.2s;"
+                        onmouseover="this.style.transform='translateY(-2px)'"
+                        onmouseout="this.style.transform='translateY(0)'">
+                    ✅ Confirm Promotion
+                </button>
+                <a href="{% url 'student_list' %}"
+                   style="color:#64748B; text-decoration:none; font-size:14px; font-weight:600;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+
+<script>
+function toggleAll(checked) {
+    document.querySelectorAll('input[name="courses"]').forEach(cb => cb.checked = checked);
+}
+</script>
+
+</section>
+{% endblock %}
