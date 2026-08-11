@@ -3,44 +3,141 @@
 {% block title %}Course Details{% endblock %}
 
 {% block content %}
-<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
-    <h1 style="color:#1E293B; margin-bottom:10px;">📘 {{ assignment.course.course_name }}</h1>
-    <p style="color:#64748B; margin-bottom:25px;">{{ assignment.course.course_code }} • {{ assignment.course.program.program_name }} • {{ assignment.course.semester }}</p>
+<style>
+    .tcd-page { padding: 30px 36px; background: #F0F6FF; min-height: 100vh; }
 
-    <div style="background:white; padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:25px;">
-        <h3 style="margin-top:0;">Course Information</h3>
-        <p><strong>Code:</strong> {{ assignment.course.course_code }}</p>
-        <p><strong>Name:</strong> {{ assignment.course.course_name }}</p>
-        <p><strong>Program:</strong> {{ assignment.course.program.program_name }}</p>
-        <p><strong>Semester:</strong> {{ assignment.course.semester }}</p>
-        <p><strong>Assigned Date:</strong> {{ assignment.assigned_date }}</p>
+    .tcd-hero {
+        background: linear-gradient(135deg, #3b82f6 0%, #0ea5e9 100%);
+        border-radius: 20px;
+        padding: 36px 44px;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 32px rgba(59,130,246,0.28);
+        position: relative; overflow: hidden;
+    }
+    .tcd-hero::before {
+        content: ''; position: absolute;
+        width: 240px; height: 240px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%; top: -70px; right: -50px;
+    }
+    .tcd-hero h1 { font-size: 24px; font-weight: 800; color: #fff; margin: 0 0 8px; }
+    .tcd-hero p  { color: rgba(255,255,255,0.8); font-size: 14px; margin: 0; }
+
+    .tcd-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .tcd-card-header {
+        background: linear-gradient(90deg, #eff6ff, #e0f2fe);
+        padding: 16px 28px;
+        border-bottom: 1px solid #dbeafe;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .tcd-card-header h3 { font-size: 16px; font-weight: 800; color: #1e40af; margin: 0; }
+    .tcd-card-body { padding: 24px 28px; }
+
+    .tcd-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 16px;
+    }
+    .tcd-info-item {
+        background: #F8FAFF; border: 1px solid #E0EAFF;
+        border-radius: 12px; padding: 14px 18px;
+    }
+    .tcd-info-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+    .tcd-info-value { font-size: 15px; font-weight: 600; color: #1e293b; }
+
+    .tcd-table { width: 100%; border-collapse: collapse; }
+    .tcd-table thead tr { background: linear-gradient(90deg, #eff6ff, #e0f2fe); }
+    .tcd-table th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 800;
+        color: #1e40af; text-transform: uppercase; letter-spacing: 0.6px; }
+    .tcd-table td { padding: 13px 16px; font-size: 14px; color: #334155; border-bottom: 1px solid #f1f5f9; }
+    .tcd-table tbody tr:hover { background: #f8faff; }
+    .tcd-table tbody tr:last-child td { border-bottom: none; }
+    .tcd-count-badge {
+        background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+        color: #fff; font-size: 12px; font-weight: 800;
+        padding: 3px 12px; border-radius: 20px; margin-left: 8px;
+    }
+</style>
+
+<div class="tcd-page">
+
+    <!-- Hero -->
+    <div class="tcd-hero">
+        <h1>📘 {{ assignment.course.course_name }}</h1>
+        <p>{{ assignment.course.course_code }} &bull; {{ assignment.course.program.program_name }} &bull; Semester {{ assignment.course.semester }}</p>
     </div>
 
-    <div style="background:white; padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
-        <h3 style="margin-top:0;">Enrolled Students</h3>
-
-        {% if enrollments %}
-        <table style="width:100%; border-collapse:collapse;">
-            <thead>
-                <tr style="background:#E2E8F0;">
-                    <th style="padding:12px; text-align:left;">Student Name</th>
-                    <th style="padding:12px; text-align:left;">Email</th>
-                    <th style="padding:12px; text-align:left;">Phone</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for enrollment in enrollments %}
-                <tr style="border-bottom:1px solid #E2E8F0;">
-                    <td style="padding:12px;">{{ enrollment.student.student_name }}</td>
-                    <td style="padding:12px;">{{ enrollment.student.email }}</td>
-                    <td style="padding:12px;">{{ enrollment.student.phone }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p style="color:#64748B;">No students are enrolled in this course yet.</p>
-        {% endif %}
+    <!-- Course Information -->
+    <div class="tcd-card">
+        <div class="tcd-card-header">
+            <span>📋</span>
+            <h3>Course Information</h3>
+        </div>
+        <div class="tcd-card-body">
+            <div class="tcd-info-grid">
+                <div class="tcd-info-item">
+                    <div class="tcd-info-label">Course Code</div>
+                    <div class="tcd-info-value">{{ assignment.course.course_code }}</div>
+                </div>
+                <div class="tcd-info-item">
+                    <div class="tcd-info-label">Course Name</div>
+                    <div class="tcd-info-value">{{ assignment.course.course_name }}</div>
+                </div>
+                <div class="tcd-info-item">
+                    <div class="tcd-info-label">Program</div>
+                    <div class="tcd-info-value">{{ assignment.course.program.program_name }}</div>
+                </div>
+                <div class="tcd-info-item">
+                    <div class="tcd-info-label">Semester</div>
+                    <div class="tcd-info-value">{{ assignment.course.semester }}</div>
+                </div>
+                <div class="tcd-info-item">
+                    <div class="tcd-info-label">Assigned Date</div>
+                    <div class="tcd-info-value">{{ assignment.assigned_date }}</div>
+                </div>
+            </div>
+        </div>
     </div>
-</section>
+
+    <!-- Enrolled Students -->
+    <div class="tcd-card">
+        <div class="tcd-card-header">
+            <span>🎓</span>
+            <h3>Enrolled Students <span class="tcd-count-badge">{{ enrollments|length }}</span></h3>
+        </div>
+        <div class="tcd-card-body" style="padding: 0;">
+            {% if enrollments %}
+            <table class="tcd-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for enrollment in enrollments %}
+                    <tr>
+                        <td style="color:#94a3b8; font-weight:700;">{{ forloop.counter }}</td>
+                        <td style="font-weight:600;">{{ enrollment.student.student_name }}</td>
+                        <td>{{ enrollment.student.email }}</td>
+                        <td>{{ enrollment.student.phone }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="padding:40px; text-align:center; color:#94a3b8; font-size:14px;">No students enrolled yet.</div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
 {% endblock %}

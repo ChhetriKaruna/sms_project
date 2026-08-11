@@ -3,49 +3,174 @@
 {% block title %}Teacher Profile{% endblock %}
 
 {% block content %}
+<style>
+    .tp-page { padding: 30px 36px; background: #F0F6FF; min-height: 100vh; }
 
-<section style="padding:30px 40px; background:#F8FAFC; min-height:100vh;">
+    /* Hero banner */
+    .tp-hero {
+        background: linear-gradient(135deg, #3b82f6 0%, #0ea5e9 100%);
+        border-radius: 20px;
+        padding: 40px 44px;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 32px rgba(59,130,246,0.28);
+        position: relative;
+        overflow: hidden;
+    }
+    .tp-hero::before {
+        content: '';
+        position: absolute;
+        width: 260px; height: 260px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+        top: -80px; right: -60px;
+    }
+    .tp-avatar {
+        width: 90px; height: 90px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.22);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 42px;
+        flex-shrink: 0;
+        border: 3px solid rgba(255,255,255,0.5);
+    }
+    .tp-hero-name { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .tp-hero-sub  { font-size: 14px; color: rgba(255,255,255,0.8); }
 
-    <h1 style="color:#1E293B; margin-bottom:30px;">
-        👤 Teacher Profile
-    </h1>
+    /* Section cards */
+    .tp-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .tp-card-header {
+        background: linear-gradient(90deg, #eff6ff, #e0f2fe);
+        padding: 16px 28px;
+        border-bottom: 1px solid #dbeafe;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .tp-card-header h3 { font-size: 16px; font-weight: 800; color: #1e40af; margin: 0; }
+    .tp-card-body { padding: 24px 28px; }
 
-    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08); margin-bottom:30px;">
+    /* Info grid */
+    .tp-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+    }
+    .tp-info-item {
+        background: #F8FAFF;
+        border: 1px solid #E0EAFF;
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+    .tp-info-label { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+    .tp-info-value { font-size: 15px; font-weight: 600; color: #1e293b; }
 
-        <h3 style="color:#1E293B;">Personal Information</h3>
-        <hr>
+    /* Qualification cards */
+    .tp-qual-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 18px;
+    }
+    .tp-qual-card {
+        border: 1px solid #dbeafe;
+        border-radius: 14px;
+        padding: 20px 22px;
+        background: linear-gradient(135deg, #f0f9ff, #eff6ff);
+        position: relative;
+    }
+    .tp-qual-degree {
+        font-size: 17px; font-weight: 800; color: #1d4ed8; margin-bottom: 12px;
+    }
+    .tp-qual-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 13px; color: #475569; }
+    .tp-qual-row span:first-child { font-weight: 700; color: #64748b; min-width: 80px; }
+    .tp-gpa-badge {
+        position: absolute; top: 18px; right: 18px;
+        background: linear-gradient(135deg, #3b82f6, #0ea5e9);
+        color: #fff; font-size: 12px; font-weight: 800;
+        padding: 4px 12px; border-radius: 20px;
+    }
+</style>
 
-        <p><b>Name:</b> {{ teacher.teacher_name }}</p>
-        <p><b>Email:</b> {{ teacher.email }}</p>
-        <p><b>Phone:</b> {{ teacher.phone }}</p>
-        <p><b>Gender:</b> {{ teacher.gender }}</p>
-        <p><b>DOB:</b> {{ teacher.dob }}</p>
-        <p><b>Address:</b> {{ teacher.address }}</p>
+<div class="tp-page">
 
+    <!-- Hero -->
+    <div class="tp-hero">
+        <div class="tp-avatar">👤</div>
+        <div>
+            <div class="tp-hero-name">{{ teacher.teacher_name }}</div>
+            <div class="tp-hero-sub">📧 {{ teacher.email }}</div>
+            <div class="tp-hero-sub" style="margin-top:4px;">📞 {{ teacher.phone }}</div>
+        </div>
     </div>
 
-    <div style="background:#fff; padding:25px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
-
-        <h3 style="color:#1E293B;">
-            Qualifications ({{ qualifications|length }})
-        </h3>
-
-        <hr>
-
-        {% for q in qualifications %}
-            <div style="padding:15px; border-bottom:1px solid #eee;">
-                <p><b>Degree:</b> {{ q.degree_name }}</p>
-                <p><b>Faculty:</b> {{ q.faculty }}</p>
-                <p><b>Institution:</b> {{ q.institution }}</p>
-                <p><b>Year:</b> {{ q.obtained_year }}</p>
-                <p><b>GPA:</b> {{ q.gpa }}</p>
+    <!-- Personal Information -->
+    <div class="tp-card">
+        <div class="tp-card-header">
+            <span>🪪</span>
+            <h3>Personal Information</h3>
+        </div>
+        <div class="tp-card-body">
+            <div class="tp-info-grid">
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Full Name</div>
+                    <div class="tp-info-value">{{ teacher.teacher_name }}</div>
+                </div>
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Email</div>
+                    <div class="tp-info-value">{{ teacher.email }}</div>
+                </div>
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Phone</div>
+                    <div class="tp-info-value">{{ teacher.phone }}</div>
+                </div>
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Gender</div>
+                    <div class="tp-info-value">{{ teacher.gender }}</div>
+                </div>
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Date of Birth</div>
+                    <div class="tp-info-value">{{ teacher.dob }}</div>
+                </div>
+                <div class="tp-info-item">
+                    <div class="tp-info-label">Address</div>
+                    <div class="tp-info-value">{{ teacher.address }}</div>
+                </div>
             </div>
-        {% empty %}
-            <p>No qualifications added.</p>
-        {% endfor %}
-
+        </div>
     </div>
 
-</section>
+    <!-- Qualifications -->
+    <div class="tp-card">
+        <div class="tp-card-header">
+            <span>🎓</span>
+            <h3>Qualifications ({{ qualifications|length }})</h3>
+        </div>
+        <div class="tp-card-body">
+            {% if qualifications %}
+            <div class="tp-qual-grid">
+                {% for q in qualifications %}
+                <div class="tp-qual-card">
+                    <div class="tp-gpa-badge">GPA {{ q.gpa }}</div>
+                    <div class="tp-qual-degree">{{ q.degree_name }}</div>
+                    <div class="tp-qual-row"><span>Faculty</span> {{ q.faculty }}</div>
+                    <div class="tp-qual-row"><span>Institution</span> {{ q.institution }}</div>
+                    <div class="tp-qual-row"><span>Year</span> {{ q.obtained_year }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:#94a3b8; font-size:14px;">No qualifications added yet.</p>
+            {% endif %}
+        </div>
+    </div>
 
+</div>
 {% endblock %}

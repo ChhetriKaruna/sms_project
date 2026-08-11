@@ -2,6 +2,7 @@ from datetime import date
 import re
 
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
@@ -147,14 +148,22 @@ def teacher_assignment_list(request):
     if not request.user.groups.filter(name='Admin').exists():
         return HttpResponse("Access Denied")
 
+    search = request.GET.get('teacher', '').strip()
     assignments = TeacherAssignment.objects.select_related(
         'teacher',
         'course__program',
         'course__semester'
     ).all()
 
+    if search:
+        assignments = assignments.filter(teacher__teacher_name__icontains=search)
+
+    all_teachers = Teacher.objects.order_by('teacher_name')
+
     return render(request, 'sms_users/teacher_assignment_list.html', {
-        'assignments': assignments
+        'assignments': assignments,
+        'all_teachers': all_teachers,
+        'search': search,
     })
 
 
@@ -645,25 +654,43 @@ def student_marks_page(request):
     marks_by_course = []
     grand_total_obtained = 0
     grand_total_marks = 0
+
+    # Per-exam-type accumulators
+    exam_type_data = {key: {'label': label, 'obtained': 0, 'total': 0}
+                      for key, label in Marks.EXAM_TYPE_CHOICES}
+
     if student:
         enrollments = Enrollment.objects.filter(student=student).select_related('course')
         for enroll in enrollments:
             marks = Marks.objects.filter(enroll=enroll).order_by('exam_date')
             for m in marks:
                 if m.total_marks is not None:
+                    et = exam_type_data[m.exam_type]
                     if m.status == 'PRESENT' and m.marks_obtained is not None:
-                        # Present: add both obtained and total
+                        et['obtained'] += m.marks_obtained
+                        et['total']    += m.total_marks
                         grand_total_obtained += m.marks_obtained
-                        grand_total_marks += m.total_marks
+                        grand_total_marks    += m.total_marks
                     elif m.status == 'ABSENT':
-                        # Absent: 0 obtained but full total still counts
+                        et['total']       += m.total_marks
                         grand_total_marks += m.total_marks
-                    # Pending (no record) → excluded until marks are entered
-            # include every enrolled course, even those with no marks yet
             marks_by_course.append({
                 'course': enroll.course,
                 'marks': marks,
                 'has_marks': marks.exists(),
+            })
+
+    # Build summary list only for exam types that have at least one mark entered
+    exam_type_summary = []
+    for key, d in exam_type_data.items():
+        if d['total'] > 0:
+            pct = round((d['obtained'] / d['total']) * 100, 2) if d['total'] > 0 else None
+            exam_type_summary.append({
+                'key': key,
+                'label': d['label'],
+                'obtained': d['obtained'],
+                'total': d['total'],
+                'percentage': pct,
             })
 
     grand_percentage = (
@@ -674,6 +701,7 @@ def student_marks_page(request):
     return render(request, 'sms_users/student_marks_page.html', {
         'student': student,
         'marks_by_course': marks_by_course,
+        'exam_type_summary': exam_type_summary,
         'grand_total_obtained': grand_total_obtained,
         'grand_total_marks': grand_total_marks,
         'grand_percentage': grand_percentage,
@@ -1193,15 +1221,19 @@ def teacher_marks(request):
         selected_course = Course.objects.filter(course_id=selected_course_id).first()
 
     marks_rows = []
+    existing_exam_date = ''
     if selected_course:
         enrollments = Enrollment.objects.filter(course=selected_course).select_related('student')
         for enrollment in enrollments:
             mark = enrollment.marks_set.filter(exam_type=selected_exam).first() if hasattr(enrollment, 'marks_set') else None
+            if mark and mark.exam_date and not existing_exam_date:
+                existing_exam_date = mark.exam_date.strftime('%Y-%m-%d')
             marks_rows.append({
                 'enrollment': enrollment,
                 'status': mark.status if mark else 'PRESENT',
                 'marks_obtained': mark.marks_obtained if mark else '',
                 'total_marks': mark.total_marks if mark else '',
+                'has_mark': mark is not None,
             })
 
     if request.method == 'POST':
@@ -1210,6 +1242,12 @@ def teacher_marks(request):
         course = Course.objects.filter(course_id=course_id).first() if course_id else None
 
         if course:
+            exam_date_str = request.POST.get('exam_date')
+            try:
+                from datetime import datetime
+                exam_date = datetime.strptime(exam_date_str, '%Y-%m-%d').date() if exam_date_str else date.today()
+            except ValueError:
+                exam_date = date.today()
             enrollments = Enrollment.objects.filter(course=course).select_related('student')
             for enrollment in enrollments:
                 obtained = request.POST.get(f'obtained_{enrollment.enroll_id}')
@@ -1222,7 +1260,7 @@ def teacher_marks(request):
                         enroll=enrollment,
                         exam_type=exam_type,
                         defaults={
-                            'exam_date': date.today(),
+                            'exam_date': exam_date,
                             'status': 'ABSENT',
                             'marks_obtained': None,
                             'total_marks': total_val if total_val and total_val != '' else None,
@@ -1233,16 +1271,17 @@ def teacher_marks(request):
                     Marks.objects.update_or_create(
                         enroll=enrollment,
                         exam_type=exam_type,
-                        defaults={'exam_date': date.today(), 'status': 'PRESENT', 'marks_obtained': obtained, 'total_marks': total}
+                        defaults={'exam_date': exam_date, 'status': 'PRESENT', 'marks_obtained': obtained, 'total_marks': total}
                     )
             messages.success(request, 'Marks saved successfully.')
-            return redirect('teacher_marks')
+            return redirect(f"{reverse('teacher_marks')}?course={course_id}&exam_type={exam_type}")
 
     return render(request, 'sms_users/teacher_marks.html', {
         'assignments': assignments,
         'selected_course': selected_course,
         'selected_exam': selected_exam,
         'marks_rows': marks_rows,
+        'existing_exam_date': existing_exam_date,
     })
 
 @login_required

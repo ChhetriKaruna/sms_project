@@ -3,55 +3,89 @@
 {% block title %}My Courses{% endblock %}
 
 {% block content %}
+<style>
+    .tc-page { padding: 30px 36px; background: #F0F6FF; min-height: 100vh; }
 
-<section style="padding:120px 60px; background:#F8FAFC; min-height:100vh;">
+    .tc-hero {
+        background: linear-gradient(135deg, #3b82f6 0%, #0ea5e9 100%);
+        border-radius: 20px;
+        padding: 36px 44px;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 32px rgba(59,130,246,0.28);
+        position: relative; overflow: hidden;
+    }
+    .tc-hero::before {
+        content: ''; position: absolute;
+        width: 240px; height: 240px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%; top: -70px; right: -50px;
+    }
+    .tc-hero h1 { font-size: 26px; font-weight: 800; color: #fff; margin: 0 0 6px; }
+    .tc-hero p  { color: rgba(255,255,255,0.8); font-size: 14px; margin: 0; }
 
-    <h1 style="margin-bottom:30px;">📚 My Courses</h1>
+    .tc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+    .tc-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+        padding: 24px;
+        text-decoration: none;
+        display: block;
+        border-top: 4px solid #3b82f6;
+        transition: transform .2s, box-shadow .2s;
+    }
+    .tc-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(59,130,246,0.18);
+    }
+    .tc-code {
+        display: inline-block;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px; font-weight: 800;
+        padding: 4px 12px; border-radius: 20px;
+        margin-bottom: 12px; letter-spacing: 0.5px;
+    }
+    .tc-name { font-size: 17px; font-weight: 800; color: #1e293b; margin-bottom: 14px; }
+    .tc-meta-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #64748b; margin-bottom: 6px; }
+    .tc-meta-row span:first-child { font-weight: 700; color: #94a3b8; min-width: 72px; }
 
-    {% if assignments %}
+    .tc-empty {
+        background: #fff; border-radius: 18px; padding: 60px;
+        text-align: center; color: #94a3b8;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+    }
+</style>
 
-    <table style="width:100%; background:white; border-collapse:collapse;
-        border-radius:12px; overflow:hidden; box-shadow:0 5px 20px rgba(0,0,0,.08);">
+<div class="tc-page">
 
-        <thead style="background:#2563EB; color:white;">
-            <tr>
-                <th style="padding:15px;">Course Code</th>
-                <th style="padding:15px;">Course Name</th>
-                <th style="padding:15px;">Program</th>
-                <th style="padding:15px;">Semester</th>
-                <th style="padding:15px;">Assigned</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            {% for assignment in assignments %}
-            <tr style="text-align:center; border-bottom:1px solid #ddd;">
-
-                <td style="padding:15px;"><a href="{% url 'teacher_course_detail' assignment.assign_id %}" style="color:#2563EB; text-decoration:none;">{{ assignment.course.course_code }}</a></td>
-                <td style="padding:15px;"><a href="{% url 'teacher_course_detail' assignment.assign_id %}" style="color:#2563EB; text-decoration:none;">{{ assignment.course.course_name }}</a></td>
-                <td style="padding:15px;">{{ assignment.course.program.program_name }}</td>
-                <td style="padding:15px;">{{ assignment.course.semester }}</td>
-                <td style="padding:15px;">{{ assignment.assigned_date }}</td>
-
-            </tr>
-            {% endfor %}
-
-        </tbody>
-
-    </table>
-
-    {% else %}
-
-    <div style="background:white; padding:40px; text-align:center;
-        border-radius:12px; box-shadow:0 5px 20px rgba(0,0,0,.08);">
-
-        <h2>No courses assigned.</h2>
-
+    <div class="tc-hero">
+        <h1>📚 My Courses</h1>
+        <p>{{ assignments|length }} course{{ assignments|length|pluralize }} assigned to you</p>
     </div>
 
+    {% if assignments %}
+    <div class="tc-grid">
+        {% for assignment in assignments %}
+        <a href="{% url 'teacher_course_detail' assignment.assign_id %}" class="tc-card">
+            <div class="tc-code">{{ assignment.course.course_code }}</div>
+            <div class="tc-name">{{ assignment.course.course_name }}</div>
+            <div class="tc-meta-row"><span>Program</span> {{ assignment.course.program.program_name }}</div>
+            <div class="tc-meta-row"><span>Semester</span> {{ assignment.course.semester }}</div>
+            <div class="tc-meta-row"><span>Assigned</span> {{ assignment.assigned_date }}</div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="tc-empty">
+        <div style="font-size:48px; margin-bottom:16px;">📭</div>
+        <h2 style="color:#475569; margin:0;">No courses assigned yet.</h2>
+    </div>
     {% endif %}
 
-</section>
-
+</div>
 {% endblock %}

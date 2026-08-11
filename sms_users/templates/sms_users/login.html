@@ -3,70 +3,232 @@
 {% block title %}{% if role %}{{ role }} Login{% else %}Login{% endif %}{% endblock %}
 
 {% block content %}
+<style>
+    body { background: linear-gradient(135deg, #1d4ed8 0%, #0891b2 100%) !important; }
+
+    .login-page-wrapper {
+        background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 28px 16px;
+        overflow-y: auto;
+    }
+
+    /* Portrait card container */
+    .login-split {
+        display: flex;
+        flex-direction: column;
+        width: 620px;
+        max-width: calc(100% - 32px);
+        min-height: calc(100vh - 56px);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0,0,0,0.35);
+    }
+
+    /* ── Top branding panel ───────────────────────────────── */
+    .login-left {
+        flex: 0 0 auto;
+        background: linear-gradient(155deg, rgba(37,99,235,0.95) 0%, rgba(6,182,212,0.90) 100%);
+        padding: 36px 44px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    /* Decorative orbs */
+    .login-left::before {
+        content: '';
+        position: absolute;
+        width: 350px; height: 350px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 50%;
+        top: -110px; right: -110px;
+        pointer-events: none;
+    }
+    .login-left::after {
+        content: '';
+        position: absolute;
+        width: 230px; height: 230px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 50%;
+        bottom: -75px; left: -75px;
+        pointer-events: none;
+    }
+    .login-brand { position: relative; z-index: 1; }
+    .login-brand-logo      { font-size: 30px; font-weight: 800; margin-bottom: 4px; }
+    .login-brand-tagline   { font-size: 13px; opacity: 0.72; letter-spacing: 0.3px; }
+    .login-role-display    { display: flex; align-items: center; gap: 20px;
+                              position: relative; z-index: 1; margin: 18px 0 10px; }
+    .login-role-icon       { font-size: 52px; flex-shrink: 0;
+                              filter: drop-shadow(0 4px 12px rgba(0,0,0,0.22)); }
+    .login-role-name       { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+    .login-role-desc       { font-size: 13px; opacity: 0.82; line-height: 1.6; }
+    .login-left-footer     { font-size: 11px; opacity: 0.45; position: relative; z-index: 1; margin-top: 14px; }
+
+    /* ── Bottom form panel ──────────────────────────────────── */
+    .login-right {
+        flex: 1;
+        background: white;
+        padding: 44px 48px 52px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .login-back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #475569;
+        font-size: 15px;
+        font-weight: 700;
+        width: 100%;
+        padding: 13px;
+        margin-top: 12px;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        background: #F8FAFC;
+        transition: border-color .2s, background .2s, color .2s;
+    }
+    .login-back:hover {
+        background: #EFF6FF;
+        border-color: #2563EB;
+        color: #2563EB;
+    }
+    .login-right h2 {
+        font-size: 28px;
+        font-weight: 900;
+        color: #1E293B;
+        margin-bottom: 6px;
+    }
+    .login-form-sub {
+        color: #94A3B8;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+    .login-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        color: #475569;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+        text-align: left;
+    }
+    .login-field { margin-bottom: 20px; }
+    .login-right input[type="text"],
+    .login-right input[type="password"] {
+        width: 100%;
+        padding: 13px 16px;
+        border: 2px solid #E2E8F0;
+        border-radius: 12px;
+        background: #F8FAFC;
+        font-size: 15px;
+        color: #1E293B;
+        outline: none;
+        margin: 0 !important;
+        transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .login-right input:focus {
+        border-color: #2563EB;
+        box-shadow: 0 0 0 4px rgba(37,99,235,0.10);
+        background: white;
+    }
+    .login-submit {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(45deg, #2563EB, #06B6D4);
+        color: white;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        margin-top: 8px;
+        letter-spacing: 0.4px;
+        box-shadow: 0 6px 22px rgba(37,99,235,0.32);
+        transition: transform .2s, box-shadow .2s, filter .2s;
+    }
+    .login-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(37,99,235,0.44);
+        filter: brightness(1.07);
+    }
+    .login-error {
+        color: #DC2626;
+        font-weight: 600;
+        font-size: 13px;
+        margin-top: 14px;
+        text-align: center;
+        background: #FEF2F2;
+        border: 1px solid #FECACA;
+        border-radius: 10px;
+        padding: 10px 14px;
+    }
+</style>
 
 <div class="login-page-wrapper">
-    <div class="login-box">
+    <div class="login-split">
 
-        <a href="{% url 'home' %}" style="
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            text-decoration: none;
-            color: #64748B;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 18px;
-            transition: color .2s;
-        " onmouseover="this.style.color='#2563EB'" onmouseout="this.style.color='#64748B'">
-            &#8592; Back to Home
-        </a>
+        <!-- Left: branding panel -->
+        <div class="login-left">
+            <div class="login-brand">
+                <div class="login-brand-logo">📚 SMS</div>
+                <div class="login-brand-tagline">Student Management System</div>
+            </div>
+            <div class="login-role-display">
+                {% if role == 'Admin' %}
+                    <span class="login-role-icon">🛡️</span>
+                    <div class="login-role-name">Admin Portal</div>
+                    <div class="login-role-desc">Manage students, teachers, programs and generate institution-wide reports.</div>
+                {% elif role == 'Teacher' %}
+                    <span class="login-role-icon">👨‍🏫</span>
+                    <div class="login-role-name">Teacher Portal</div>
+                    <div class="login-role-desc">View assigned courses, manage attendance records and submit student marks.</div>
+                {% elif role == 'Student' %}
+                    <span class="login-role-icon">🎓</span>
+                    <div class="login-role-name">Student Portal</div>
+                    <div class="login-role-desc">Check enrolled courses, attendance status and academic marks at any time.</div>
+                {% else %}
+                    <span class="login-role-icon">📚</span>
+                    <div class="login-role-name">Welcome Back</div>
+                    <div class="login-role-desc">Sign in to access your personalised portal.</div>
+                {% endif %}
+            </div>
+            <div class="login-left-footer">© 2026 Student Management System</div>
+        </div>
 
-        <!-- Role-specific heading -->
-        {% if role == 'Admin' %}
-            <div style="font-size:34px; margin-bottom:6px;">&#128737;</div>
-            <h2>Admin Login</h2>
-            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Admin credentials are accepted here.</p>
-        {% elif role == 'Teacher' %}
-            <div style="font-size:34px; margin-bottom:6px;">&#128104;&#8205;&#127979;</div>
-            <h2>Teacher Login</h2>
-            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Teacher credentials are accepted here.</p>
-        {% elif role == 'Student' %}
-            <div style="font-size:34px; margin-bottom:6px;">&#127891;</div>
-            <h2>Student Login</h2>
-            <p style="color:#64748B; font-size:13px; margin-bottom:20px;">Only Student credentials are accepted here.</p>
-        {% else %}
-            <h2>Role Based Login</h2>
-        {% endif %}
-
-        <form method="POST">
-            {% csrf_token %}
-            <!-- Carry the role through POST so validation works -->
-            <input type="hidden" name="role" value="{{ role }}">
-
-            <input type="text"
-                name="username"
-                placeholder="Enter Username"
-                autocomplete="username">
-
-            <br><br>
-
-            <input type="password"
-                name="password"
-                placeholder="Enter Password"
-                autocomplete="current-password">
-
-            <br><br>
-
-            <button type="submit" class="login-submit">
-                Login as {{ role|default:"User" }}
-            </button>
-        </form>
-
-        {% if error %}
-        <p style="color:#EF4444; margin-top:15px; font-weight:600; font-size:14px;">
-            {{ error }}
-        </p>
-        {% endif %}
+        <!-- Right: form panel -->
+        <div class="login-right">
+            <h2>Welcome Back</h2>
+            <p class="login-form-sub">Sign in to your {{ role|default:"" }} account to continue.</p>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="role" value="{{ role }}">
+                <div class="login-field">
+                    <label class="login-label">Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" autocomplete="username">
+                </div>
+                <div class="login-field">
+                    <label class="login-label">Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                </div>
+                <button type="submit" class="login-submit">Login as {{ role|default:"User" }}</button>
+                <a href="{% url 'home' %}" class="login-back">&#8592; Back to Home</a>
+            </form>
+            {% if error %}
+            <p class="login-error">⚠ {{ error }}</p>
+            {% endif %}
+        </div>
 
     </div>
 </div>

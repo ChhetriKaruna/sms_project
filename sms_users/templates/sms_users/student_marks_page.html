@@ -67,23 +67,49 @@
             </div>
             {% endfor %}
 
-            {% if grand_total_marks > 0 %}
-            <div style="background:linear-gradient(135deg,#1E40AF,#7C3AED);border-radius:16px;padding:24px 28px;margin-top:8px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-                    <div>
-                        <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:4px;">Cumulative Total &mdash; pending excluded from %</div>
-                        <div style="font-size:28px;font-weight:800;color:#fff;">{{ grand_total_obtained }} <span style="font-size:18px;font-weight:400;color:rgba(255,255,255,.7);">/ {{ grand_total_marks }}</span></div>
+            {% if exam_type_summary %}
+            <div style="margin-top:8px;">
+                <h3 style="font-size:15px;font-weight:700;color:#475569;margin-bottom:14px;text-transform:uppercase;letter-spacing:0.6px;">Semester Summary by Exam Type</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:20px;">
+                    {% for et in exam_type_summary %}
+                    <div style="background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 4px 16px rgba(0,0,0,0.07);border-top:4px solid
+                        {% if et.key == 'MID' %}#3b82f6
+                        {% elif et.key == 'FIN' %}#7c3aed
+                        {% elif et.key == 'QUIZ' %}#10b981
+                        {% elif et.key == 'PRAC' %}#f59e0b
+                        {% else %}#ef4444{% endif %};">
+                        <div style="font-size:11px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px;">{{ et.label }}</div>
+                        <div style="font-size:22px;font-weight:800;color:#1e293b;">{{ et.obtained }} <span style="font-size:14px;font-weight:400;color:#94a3b8;">/ {{ et.total }}</span></div>
+                        {% if et.percentage is not None %}
+                        <div style="margin-top:10px;height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden;">
+                            <div style="height:6px;border-radius:3px;background:
+                                {% if et.key == 'MID' %}#3b82f6
+                                {% elif et.key == 'FIN' %}#7c3aed
+                                {% elif et.key == 'QUIZ' %}#10b981
+                                {% elif et.key == 'PRAC' %}#f59e0b
+                                {% else %}#ef4444{% endif %};width:{{ et.percentage }}%;"></div>
+                        </div>
+                        <div style="font-size:13px;font-weight:700;color:#475569;margin-top:6px;">{{ et.percentage }}%</div>
+                        {% endif %}
                     </div>
-                    {% if grand_percentage %}
-                    <div style="text-align:center;">
-                        <div style="font-size:36px;font-weight:800;color:#fff;">{{ grand_percentage }}%</div>
-                        <div style="font-size:12px;color:rgba(255,255,255,.7);">Overall Score</div>
-                    </div>
-                    {% endif %}
+                    {% endfor %}
                 </div>
+
                 {% if grand_percentage %}
-                <div style="margin-top:14px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;">
-                    <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.9);width:{{ grand_percentage }}%;"></div>
+                <div style="background:linear-gradient(135deg,#1E40AF,#7C3AED);border-radius:16px;padding:22px 28px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                        <div>
+                            <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:4px;">Overall Total (pending excluded)</div>
+                            <div style="font-size:28px;font-weight:800;color:#fff;">{{ grand_total_obtained }} <span style="font-size:18px;font-weight:400;color:rgba(255,255,255,.7);">/ {{ grand_total_marks }}</span></div>
+                        </div>
+                        <div style="text-align:center;">
+                            <div style="font-size:36px;font-weight:800;color:#fff;">{{ grand_percentage }}%</div>
+                            <div style="font-size:12px;color:rgba(255,255,255,.7);">Overall Score</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:14px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;">
+                        <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.9);width:{{ grand_percentage }}%;"></div>
+                    </div>
                 </div>
                 {% endif %}
             </div>

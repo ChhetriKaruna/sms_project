@@ -24,21 +24,19 @@
         <form method="get" style="display:flex; flex-wrap:wrap; gap:12px; width:100%; align-items:flex-end;">
             <input type="text" name="q" placeholder="Search by code or name" value="{{ q }}" style="flex:1; min-width:220px; padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff;">
 
-            <select name="program" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;">
+            <select name="program" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;" onchange="this.form.submit()">
                 <option value="">All Programs</option>
                 {% for program in programs %}
                 <option value="{{ program.program_id }}" {% if selected_program == program.program_id|stringformat:'s' %}selected{% endif %}>{{ program.program_name }}</option>
                 {% endfor %}
             </select>
 
-            <select name="semester" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;">
+            <select name="semester" style="padding:14px; border:1px solid #CBD5E1; border-radius:12px; background:#fff; min-width:180px;" onchange="this.form.submit()">
                 <option value="">All Semesters</option>
                 {% for semester in semesters %}
                 <option value="{{ semester.semester_id }}" {% if selected_semester == semester.semester_id|stringformat:'s' %}selected{% endif %}>Semester {{ semester.semester_no }} - {{ semester.program.program_name }}</option>
                 {% endfor %}
             </select>
-
-            <button type="submit" style="background:#2563EB; color:white; border:none; padding:14px 22px; border-radius:12px; font-weight:700; cursor:pointer;">Filter</button>
         </form>
     </div>
 
