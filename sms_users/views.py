@@ -790,8 +790,27 @@ def student_list(request):
     if not request.user.groups.filter(name='Admin').exists():
         return HttpResponse("Access Denied")
 
-    students = Student.objects.select_related('user').all()
-    return render(request, 'sms_users/student_list.html', {'students': students})
+    students = Student.objects.select_related('user', 'program', 'semester').all()
+
+    q       = request.GET.get('q', '').strip()
+    program = request.GET.get('program', '')
+    gender  = request.GET.get('gender', '')
+
+    if q:
+        students = students.filter(student_name__icontains=q)
+    if program:
+        students = students.filter(program_id=program)
+    if gender:
+        students = students.filter(gender=gender)
+
+    programs = Program.objects.all()
+    return render(request, 'sms_users/student_list.html', {
+        'students': students,
+        'programs': programs,
+        'q': q,
+        'selected_program': program,
+        'selected_gender': gender,
+    })
 
 
 @login_required
@@ -829,11 +848,20 @@ def delete_student(request, student_id):
 @login_required
 def teacher_list(request):
     teachers = Teacher.objects.select_related("user").all()
-    return render(
-        request,
-        'sms_users/teacher_list.html',
-        {'teachers': teachers}
-    )
+
+    q      = request.GET.get('q', '').strip()
+    gender = request.GET.get('gender', '')
+
+    if q:
+        teachers = teachers.filter(teacher_name__icontains=q)
+    if gender:
+        teachers = teachers.filter(gender=gender)
+
+    return render(request, 'sms_users/teacher_list.html', {
+        'teachers': teachers,
+        'q': q,
+        'selected_gender': gender,
+    })
 
 @login_required
 def add_teacher(request):

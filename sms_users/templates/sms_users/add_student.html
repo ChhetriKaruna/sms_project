@@ -3,6 +3,10 @@
 {% block title %}Add Student{% endblock %}
 
 {% block content %}
+<style>
+.msg-error   { background:#FEF2F2; color:#991B1B; border-left:4px solid #EF4444; }
+.msg-success { background:#ECFDF5; color:#065F46; border-left:4px solid #10B981; }
+</style>
 
 <section style="padding:30px 40px;">
 
@@ -17,10 +21,8 @@
             {% if messages %}
             <div style="margin-bottom:16px;">
                 {% for message in messages %}
-                <div style="padding:10px 14px; margin-bottom:6px; border-radius:8px;
-                    {% if message.tags == 'error' %}background:#FEF2F2;color:#991B1B;border-left:4px solid #EF4444;
-                    {% else %}background:#ECFDF5;color:#065F46;border-left:4px solid #10B981;{% endif %}
-                    font-size:13px;">{{ message }}</div>
+                <div class="{% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}"
+                     style="padding:10px 14px; margin-bottom:6px; border-radius:8px; font-size:13px;">{{ message }}</div>
                 {% endfor %}
             </div>
             {% endif %}
@@ -70,14 +72,14 @@
             <label>Program</label>
             <select name="program" style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">
                 {% for program in programs %}
-                <option value="{{ program.program_id }}">{{ program.program_name }}</option>
+                <option value="{{ program.program_id }}" {% if post.program == program.program_id|stringformat:"s" %}selected{% endif %}>{{ program.program_name }}</option>
                 {% endfor %}
             </select>
 
             <label>Semester</label>
             <select name="semester" style="width:100%; padding:15px; margin:12px 0; border:1px solid #DCE4F2; border-radius:12px; background:#F8FAFC;">
                 {% for semester in semesters %}
-                <option value="{{ semester.semester_id }}">{{ semester.semester_no }}</option>
+                <option value="{{ semester.semester_id }}" {% if post.semester == semester.semester_id|stringformat:"s" %}selected{% endif %}>{{ semester.semester_no }}</option>
                 {% endfor %}
             </select>
 
